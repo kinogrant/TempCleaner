@@ -20,11 +20,11 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("TempCleaner")]
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
-[assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.7.0")]
+[assembly: AssemblyCompany("Valerii Sudorgin")]
+[assembly: AssemblyVersion("1.0.8.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.7.0")]
+[assembly: AssemblyFileVersion("1.0.8.0")]
 
 namespace TempCleaner
 {
@@ -70,7 +70,7 @@ namespace TempCleaner
             ["set_head"] = new[] { "Settings", "Настройки", "Налаштування" },
             ["setup_head"] = new[] { "Setup", "Установка", "Встановлення" },
             ["s_about"] = new[] { "About", "О программе", "Про програму" },
-            ["about_line"] = new[] { "TempCleaner {0} · author kinogrant", "TempCleaner {0} · автор kinogrant", "TempCleaner {0} · автор kinogrant" },
+            ["about_line"] = new[] { "TempCleaner {0} · by Valerii Sudorgin", "TempCleaner {0} · автор Валерий Судоргин", "TempCleaner {0} · автор Валерій Судоргін" },
             ["thanks"] = new[] { "TempCleaner is installed", "TempCleaner установлен", "TempCleaner встановлено" },
             ["thanks_bg"] = new[] { "It runs in the background and tracks temporary files.", "Работает в фоне и следит за объёмом временных файлов.", "Працює у фоні й стежить за обсягом тимчасових файлів." },
             ["thanks_where"] = new[] { "The icon is next to the clock, the widget is on the taskbar. Click the icon to open the panel.", "Значок — рядом с часами, виджет — на панели задач. Нажмите на значок, чтобы открыть панель.", "Значок — поруч із годинником, віджет — на панелі завдань. Натисніть на значок, щоб відкрити панель." },
@@ -78,7 +78,7 @@ namespace TempCleaner
             ["thanks_ok"] = new[] { "Open TempCleaner", "Открыть TempCleaner", "Відкрити TempCleaner" },
             ["l_bug"] = new[] { "Report a bug", "Сообщить об ошибке", "Повідомити про помилку" },
             ["m_about"] = new[] { "About", "О программе", "Про програму" },
-            ["copyright"] = new[] { "© 2026 kinogrant. MIT license: you may use and change the code, keep the author's name.", "© 2026 kinogrant. Лицензия MIT: код можно использовать и менять, сохраняя имя автора.", "© 2026 kinogrant. Ліцензія MIT: код можна використовувати і змінювати, зберігаючи ім'я автора." },
+            ["copyright"] = new[] { "© 2026 Valerii Sudorgin. MIT license: you may use and change the code, keep the author's name.", "© 2026 Валерий Судоргин. Лицензия MIT: код можно использовать и менять, сохраняя имя автора.", "© 2026 Валерій Судоргін. Ліцензія MIT: код можна використовувати і змінювати, зберігаючи ім'я автора." },
             ["contact"] = new[] { "Ideas, bugs, custom features — write to me:", "Идеи, ошибки, доработки — пишите:", "Ідеї, помилки, доопрацювання — пишіть:" },
             ["s_updates"] = new[] { "Updates", "Обновления", "Оновлення" },
             ["s_upd_auto"] = new[] { "Check for updates automatically", "Проверять обновления автоматически", "Перевіряти оновлення автоматично" },
@@ -687,7 +687,7 @@ namespace TempCleaner
             {
                 k.SetValue("DisplayName", "TempCleaner");
                 k.SetValue("DisplayVersion", Program.Version);
-                k.SetValue("Publisher", "kinogrant");
+                k.SetValue("Publisher", "Valerii Sudorgin");
                 k.SetValue("DisplayIcon", Exe);
                 k.SetValue("InstallLocation", Dir);
                 k.SetValue("UninstallString", "\"" + Exe + "\" --uninstall");
@@ -1362,7 +1362,7 @@ namespace TempCleaner
             about.SetFlowBreak(line(L.S("copyright"), 8.5f, UI.Muted), true);
             line(L.S("contact"), 8.5f, UI.Muted);
             foreach (var lk in new[] { new[] { "Telegram @kinogrant", "https://t.me/kinogrant" }, new[] { "seozpru@gmail.com", "mailto:seozpru@gmail.com?subject=TempCleaner" },
-                new[] { "GitHub", "https://github.com/" + Updater.Repo }, new[] { L.S("l_bug"), "https://github.com/" + Updater.Repo + "/issues" } })
+                new[] { "GitHub", "https://github.com/" + Updater.Repo }, new[] { L.S("l_bug"), "https://github.com/" + Updater.Repo + "/issues/new?template=bug_report.yml&version=" + Program.Version } })
                 { var l = Link(about, lk[0], lk[1], 0, 0); l.Font = UI.F(9); l.Margin = new Padding(0, 0, 8, 0); }
 
             var upd = Card(rowH, "s_updates");
@@ -1711,7 +1711,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.7";
+        public const string Version = "1.0.8";
 
         [STAThread]
         static void Main(string[] args)

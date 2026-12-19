@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 1.0.9 — 2026-12-19
+
+- Panel: the amount bar has rounded ends like its track (the right end of the fill was square)
+
 ## 1.0.8 — 2026-12-19
 
 - Author shown by name: Valerii Sudorgin (Валерий Судоргин) — in the app, LICENSE and README

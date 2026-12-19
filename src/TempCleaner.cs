@@ -36,7 +36,7 @@ namespace TempCleaner
         {
             ["mb"] = new[] { "MB", "МБ", "МБ" },
             ["gb"] = new[] { "GB", "ГБ", "ГБ" },
-            ["junk"] = new[] { "can be freed", "можно освободить", "можна звільнити" },
+            ["junk"] = new[] { "space to reclaim", "можно освободить", "можна звільнити" },
             ["age_note"] = new[] { "Files newer than {0} are skipped", "Файлы моложе {0} пропускаются", "Файли, молодші за {0}, пропускаються" },
             ["lvl_ok"] = new[] { "Small amount", "Небольшой объём", "Невеликий обсяг" },
             ["lvl_soon"] = new[] { "Moderate amount", "Умеренный объём", "Помірний обсяг" },
@@ -53,7 +53,7 @@ namespace TempCleaner
             ["clean"] = new[] { "Clean up", "Очистить", "Очистити" },
             ["cleaning"] = new[] { "Cleaning…", "Чищу…", "Чищу…" },
             ["done"] = new[] { "Done: −{0}", "Готово: −{0}", "Готово: −{0}" },
-            ["last"] = new[] { "Last cleanup: {0} · {1}", "Последняя очистка: {0} · {1}", "Остання очистка: {0} · {1}" },
+            ["last"] = new[] { "Cleaned {0}: −{1}", "Очищено {0}: −{1}", "Очищено {0}: −{1}" },
             ["never"] = new[] { "No cleanups yet", "Очистки ещё не было", "Очищень ще не було" },
             ["tip"] = new[] { "TempCleaner: {0} of junk — {1}", "TempCleaner: мусора {0} — {1}", "TempCleaner: сміття {0} — {1}" },
             ["m_open"] = new[] { "Open", "Открыть", "Відкрити" },
@@ -72,7 +72,7 @@ namespace TempCleaner
             ["s_about"] = new[] { "About", "О программе", "Про програму" },
             ["about_line"] = new[] { "TempCleaner {0} · author kinogrant", "TempCleaner {0} · автор kinogrant", "TempCleaner {0} · автор kinogrant" },
             ["thanks"] = new[] { "TempCleaner is installed", "TempCleaner установлен", "TempCleaner встановлено" },
-            ["thanks_bg"] = new[] { "It runs in the background and keeps an eye on junk.", "Работает в фоне и сам следит за мусором.", "Працює у фоні й сам стежить за сміттям." },
+            ["thanks_bg"] = new[] { "It runs in the background and tracks temporary files.", "Работает в фоне и следит за объёмом временных файлов.", "Працює у фоні й стежить за обсягом тимчасових файлів." },
             ["thanks_where"] = new[] { "The icon is next to the clock, the widget is on the taskbar. Click the icon to open the panel.", "Значок — рядом с часами, виджет — на панели задач. Нажмите на значок, чтобы открыть панель.", "Значок — поруч із годинником, віджет — на панелі завдань. Натисніть на значок, щоб відкрити панель." },
             ["thanks_where_nobar"] = new[] { "The icon is next to the clock. Click it to open the panel.", "Значок — рядом с часами. Нажмите на него, чтобы открыть панель.", "Значок — поруч із годинником. Натисніть на нього, щоб відкрити панель." },
             ["thanks_ok"] = new[] { "Open TempCleaner", "Открыть TempCleaner", "Відкрити TempCleaner" },
@@ -95,22 +95,22 @@ namespace TempCleaner
             ["cs2_remind"] = new[] { "Remind me after each CS2 update", "Напоминать после обновления CS2", "Нагадувати після оновлення CS2" },
             ["upd_short"] = new[] { "Update {0} — click", "Обновление {0} — нажмите", "Оновлення {0} — натисніть" },
             ["cs2_short"] = new[] { "CS2 updated — reset shaders", "CS2 обновилась — сбросьте шейдеры", "CS2 оновилася — скиньте шейдери" },
-            ["cs2_remind_short"] = new[] { "Remind after updates", "Напоминать", "Нагадувати" },
+            ["cs2_remind_short"] = new[] { "Update reminders", "Напоминать", "Нагадувати" },
             ["cs2_reset"] = new[] { "Reset shader cache", "Сбросить кэш шейдеров", "Скинути кеш шейдерів" },
             ["cs2_updated"] = new[] { "CS2 updated — reset shader cache", "CS2 обновилась — сбросить кэш шейдеров", "CS2 оновилася — скинути кеш шейдерів" },
             ["cs2_running"] = new[] { "Close Counter-Strike 2 first, then reset the cache.", "Сначала закройте Counter-Strike 2, потом сбросьте кэш.", "Спочатку закрийте Counter-Strike 2, потім скиньте кеш." },
             ["cs2_confirm"] = new[] { "Reset the GPU shader cache (NVIDIA/AMD)?\n\nThe cache is shared by all games: on the next start each game will spend some time rebuilding shaders (heavy games — up to 10–20 minutes).", "Сбросить кэш шейдеров видеокарты (NVIDIA/AMD)?\n\nКэш общий для всех игр: при следующем запуске каждая игра потратит время на сборку шейдеров (тяжёлые игры — до 10–20 минут).", "Скинути кеш шейдерів відеокарти (NVIDIA/AMD)?\n\nКеш спільний для всіх ігор: під час наступного запуску кожна гра витратить час на збирання шейдерів (важкі ігри — до 10–20 хвилин)." },
             ["cs2_done"] = new[] { "Shader cache reset: {0} files, {1}. Start CS2 — the first match may load a bit longer.", "Кэш шейдеров сброшен: файлов {0}, {1}. Запустите CS2 — первый матч может загружаться чуть дольше.", "Кеш шейдерів скинуто: файлів {0}, {1}. Запустіть CS2 — перший матч може завантажуватися трохи довше." },
             ["s_apps"] = new[] { "Discord", "Discord", "Discord" },
-            ["app_discord"] = new[] { "Hardware acceleration: Discord draws with the video card and loads the CPU less. Changes one setting — you can undo it.", "Аппаратное ускорение: Discord рисует видеокартой и меньше грузит процессор. Меняется одна настройка — её можно вернуть.", "Апаратне прискорення: Discord малює відеокартою й менше вантажить процесор. Змінюється одне налаштування — його можна повернути." },
+            ["app_discord"] = new[] { "Hardware acceleration: Discord uses the GPU and loads the CPU less. Changes one setting — you can undo it.", "Аппаратное ускорение: Discord использует видеокарту и меньше грузит процессор. Меняется одна настройка — её можно вернуть.", "Апаратне прискорення: Discord використовує відеокарту й менше вантажить процесор. Змінюється одне налаштування — його можна повернути." },
             ["app_fix"] = new[] { "Turn on acceleration", "Включить ускорение", "Увімкнути прискорення" },
-            ["app_done"] = new[] { "Already on", "Уже включено", "Уже ввімкнено" },
+            ["app_done"] = new[] { "Already enabled", "Уже включено", "Уже ввімкнено" },
             ["app_undo"] = new[] { "Undo", "Вернуть как было", "Повернути як було" },
             ["app_close_discord"] = new[] { "Close Discord first (also in the tray), then click again.", "Сначала закройте Discord (и в трее), потом нажмите снова.", "Спочатку закрийте Discord (і в треї), потім натисніть знову." },
             ["app_fail"] = new[] { "Could not change Discord settings.", "Не удалось изменить настройки Discord.", "Не вдалося змінити налаштування Discord." },
             ["s_check"] = new[] { "Scan", "Проверка", "Перевірка" },
-            ["s_check_every"] = new[] { "Recount space every", "Пересчитывать объём каждые", "Перераховувати обсяг кожні" },
-            ["s_check_note"] = new[] { "Scanning only counts, never deletes", "Проверка только считает, ничего не удаляет", "Перевірка лише рахує, нічого не видаляє" },
+            ["s_check_every"] = new[] { "Scan every", "Пересчитывать объём каждые", "Перераховувати обсяг кожні" },
+            ["s_check_note"] = new[] { "Scanning does not delete files", "Проверка только считает, ничего не удаляет", "Перевірка лише рахує, нічого не видаляє" },
             ["s_age"] = new[] { "Keep files newer than", "Не удалять файлы моложе", "Не видаляти файли, молодші за" },
             ["s_when"] = new[] { "Automatic cleanup", "Автоматическая очистка", "Автоматичне очищення" },
             ["s_shutdown"] = new[] { "When the PC shuts down or restarts", "При выключении и перезагрузке ПК", "При вимкненні та перезавантаженні ПК" },
@@ -449,7 +449,9 @@ namespace TempCleaner
                 var l = File.ReadAllLines(LogFile).LastOrDefault(x => x.Contains("| manual |") || x.Contains("| shutdown |") || x.Contains("| schedule |"));
                 if (l == null) return L.S("never");
                 var p = l.Split(new[] { " | " }, StringSplitOptions.None);
-                return L.S("last", p[0], p[3].Replace("MB", L.S("mb")));
+                DateTime when; string date = DateTime.TryParse(p[0], out when) ? when.ToString("dd.MM HH:mm") : p[0];
+                long mb; string size = long.TryParse(p[3].Replace("MB", "").Trim(), out mb) ? L.Size(mb * 1048576) : p[3].Replace("MB", L.S("mb"));
+                return L.S("last", date, size);
             }
             catch { return L.S("never"); }
         }
@@ -1416,11 +1418,12 @@ namespace TempCleaner
                 var ap = Card(extraH, "s_apps");
                 UI.Label(ap, L.S("app_discord"), In, Head - 4, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
                 var db = smallBtn(ap, "", Head + 50);
+                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 50, db.Width, 30, UI.F(9), Color.FromArgb(120, 200, 140), ContentAlignment.MiddleCenter);
                 Action syncDb = () =>
                 {
                     bool on = Apps.DiscordOptimized(), ours = Apps.DiscordChangedByUs();
                     db.Text = L.S(!on ? "app_fix" : ours ? "app_undo" : "app_done");
-                    db.Enabled = !on || ours; db.ForeColor = db.Enabled ? UI.Text : UI.Muted;
+                    db.Visible = !on || ours; dState.Visible = !db.Visible;
                 };
                 syncDb();
                 db.Click += (o, e) =>

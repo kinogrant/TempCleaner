@@ -26,7 +26,7 @@
 - **Тем, у кого мало места на C:** — ноутбуки и ПК с SSD на 128–256 ГБ, где гигабайты кэша заметны.
 - **Тем, кто не хочет вспоминать про очистку** — программа делает это сама при выключении ПК.
 - **Тем, кто боится «чистилок»** — она удаляет только временные файлы и никогда не трогает личные файлы, игры и сохранения (подробно ниже).
-- **Игрокам** — не мешает в играх и не удаляет кэш шейдеров видеокарты, поэтому игры не «фризят» после очистки.
+- **Игрокам** — ничего не делает во время полноэкранной игры и не удаляет кэш шейдеров видеокарты, поэтому играм не нужно заново собирать шейдеры после очистки.
 
 ## Что даёт
 
@@ -61,7 +61,7 @@
 | Отчёты об ошибках Windows | `C:\ProgramData\Microsoft\Windows\WER\ReportArchive` — только ваши файлы |
 | Корзина | выключено по умолчанию |
 
-**Что не удаляется никогда** — эта проверка стоит перед каждым удалением, что бы ни было в списке выше: Документы, Рабочий стол, Загрузки, OneDrive, сохранения игр (`Saved Games`, `My Games`), папки Steam, Epic Games и GOG, кэш шейдеров видеокарт (NVIDIA, AMD, Intel, DirectX). Ссылки и junction-папки не проходятся. Файлы моложе заданного возраста и открытые файлы пропускаются.
+**Что не удаляется никогда** — эта проверка стоит перед каждым удалением файла при очистке, что бы ни было в списке выше (Корзину по вашему выбору очищает сама Windows, кэш шейдеров сбрасывается только кнопкой в карточке CS2): Документы, Рабочий стол, Загрузки, OneDrive, сохранения игр (`Saved Games`, `My Games`), папки Steam, Epic Games и GOG, кэш шейдеров видеокарт (NVIDIA, AMD, Intel, DirectX). Ссылки и junction-папки не проходятся. Файлы моложе заданного возраста и открытые файлы пропускаются.
 
 **Ручные действия.** Карточки «Counter-Strike 2» и «Discord» появляются, только если эти программы установлены, и ничего не делают сами:
 - CS2: кнопка «Сбросить кэш шейдеров» — после подтверждения; автоочистка этот кэш не трогает.
@@ -69,7 +69,7 @@
 
 **Сеть.** Единственный запрос — проверка новой версии на `api.github.com` раз в 6 часов и при открытии панели (не чаще раза в час). Обновление скачивается только по вашей кнопке и перед запуском сверяется по SHA-256. Проверку можно выключить в настройках.
 
-**Ресурсы.** ~55 МБ памяти, 0% процессора в покое, фоновый приоритет; во время полноэкранной игры ничего не делает.
+**Ресурсы.** Около 55 МБ памяти и около 0% процессора в простое (замер в Windows 11, версия 1.0.4), фоновый приоритет; во время полноэкранной игры ничего не делает.
 
 ## Установка
 
@@ -82,7 +82,7 @@
 
 ### Почему SmartScreen предупреждает и как проверить файл
 
-Предупреждение появляется у программ **без платной цифровой подписи** — само по себе оно не значит, что в файле вирус. Подписи пока нет, поэтому проверьте файл сами:
+SmartScreen предупреждает о новых программах **без цифровой подписи и без накопленной «репутации»** у Microsoft — само по себе это не значит, что в файле вирус. Подписи пока нет, поэтому проверьте файл сами:
 
 1. Скачивайте только со страницы [Releases](https://github.com/kinogrant/TempCleaner/releases) этого репозитория.
 2. Сверьте контрольную сумму с файлом `TempCleaner.exe.sha256` из того же релиза:
@@ -150,7 +150,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 - **Low space on C:** — laptops and PCs with a 128–256 GB SSD, where gigabytes of cache matter.
 - **People who forget to clean up** — it does it by itself at shutdown.
 - **People wary of "cleaners"** — it removes temporary files only and never touches personal files, games or saves (details below).
-- **Gamers** — stays out of the way in games and never deletes the GPU shader cache, so games don't stutter after a cleanup.
+- **Gamers** — does nothing while a full-screen game runs and never deletes the GPU shader cache, so games don't have to rebuild shaders after a cleanup.
 
 ## What you get
 
@@ -185,7 +185,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 | Windows error reports | `C:\ProgramData\Microsoft\Windows\WER\ReportArchive` — your own files only |
 | Recycle Bin | off by default |
 
-**Never deleted** — checked right before every delete, whatever the list above says: Documents, Desktop, Downloads, OneDrive, game saves (`Saved Games`, `My Games`), Steam, Epic Games and GOG folders, GPU shader caches (NVIDIA, AMD, Intel, DirectX). Links and junctions are not followed. Files newer than the age limit and files in use are skipped.
+**Never deleted** — checked right before every file is deleted during a cleanup, whatever the list above says (the Recycle Bin, if you turn it on, is emptied by Windows itself; the shader cache is reset only with the CS2 card button): Documents, Desktop, Downloads, OneDrive, game saves (`Saved Games`, `My Games`), Steam, Epic Games and GOG folders, GPU shader caches (NVIDIA, AMD, Intel, DirectX). Links and junctions are not followed. Files newer than the age limit and files in use are skipped.
 
 **Manual actions.** The "Counter-Strike 2" and "Discord" cards appear only if those apps are installed, and never act on their own:
 - CS2: "Reset shader cache" asks first; automatic cleanup never touches this cache.
@@ -193,7 +193,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 **Network.** The only request is a new-version check to `api.github.com` every 6 hours and when you open the panel (at most once an hour). An update is downloaded only when you click and is checked with SHA-256 before it runs. You can turn the check off in Settings.
 
-**Resources.** ~55 MB of RAM, 0% CPU when idle, background priority; does nothing while a full-screen game runs.
+**Resources.** About 55 MB of RAM and about 0% CPU when idle (measured on Windows 11, version 1.0.4), background priority; does nothing while a full-screen game runs.
 
 ## Install
 
@@ -206,7 +206,7 @@ Run without installing: `TempCleaner.exe --portable`.
 
 ### Why SmartScreen warns and how to check the file
 
-The warning appears for apps **without a paid code-signing certificate** — by itself it does not mean the file is a virus. The exe is not signed yet, so check it yourself:
+SmartScreen warns about new apps **without a code-signing certificate and without an established reputation** with Microsoft — by itself this does not mean the file is a virus. The exe is not signed yet, so check it yourself:
 
 1. Download only from this repository's [Releases](https://github.com/kinogrant/TempCleaner/releases) page.
 2. Compare the checksum with `TempCleaner.exe.sha256` from the same release:

@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.0.8.0")]
+[assembly: AssemblyVersion("1.0.9.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.8.0")]
+[assembly: AssemblyFileVersion("1.0.9.0")]
 
 namespace TempCleaner
 {
@@ -902,7 +902,9 @@ namespace TempCleaner
             Color c = Level.Of(total);
             big.Text = L.Size(total);
             sub.Text = L.S("junk");
-            barFg.BackColor = c; barFg.Width = (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width);
+            // fill gets the same rounded ends as the track; at least one dot wide when there is anything to clean
+            barFg.BackColor = c; barFg.Width = total > 0 ? Math.Max(barFg.Height, (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width)) : 0;
+            if (barFg.Width > 0) { var oldRegion = barFg.Region; UI.Round(barFg, 4); if (oldRegion != null) oldRegion.Dispose(); }
             dot.ForeColor = c; state.Text = Level.Text(total);
             btn.Text = L.S("clean"); btn.Enabled = total > 0;
             gear.Label = L.S("m_settings");
@@ -1711,7 +1713,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.8";
+        public const string Version = "1.0.9";
 
         [STAThread]
         static void Main(string[] args)

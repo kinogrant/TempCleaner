@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.0.5 — 2026-12-19
+
+- "Update to 1.0.x" button under "Clean up" in the panel when a new version is out
+- Update check every 6 hours and when you open the panel (at most once an hour), not once a day
+
 ## 1.0.4 — 2026-12-19
 
 - Stays out of the way of games: no recounts, scheduled cleanups or checks while a full-screen game runs (resumes after it)

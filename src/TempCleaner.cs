@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.4.0")]
+[assembly: AssemblyVersion("1.0.5.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.4.0")]
+[assembly: AssemblyFileVersion("1.0.5.0")]
 
 namespace TempCleaner
 {
@@ -839,9 +839,17 @@ namespace TempCleaner
         readonly TrayApp app;
         readonly Label big, sub, dot, state, disk, last, note, ver, cs2;
         readonly IconPill gear;
+        readonly Button updBtn;
 
         public void SetUpdate(UpdateInfo u, bool blinkOn)
         {
+            bool show = u != null;
+            if (updBtn.Visible != show)
+            {
+                updBtn.Visible = show;
+                if (show) updBtn.Text = L.S("upd_install", u.Version);
+                Relayout();
+            }
             if (u == null) { ver.Text = "v" + Program.Version; ver.ForeColor = UI.Muted; ver.Cursor = Cursors.Default; return; }
             ver.Text = (blinkOn ? "● " : "○ ") + L.S("upd_install", u.Version);
             ver.ForeColor = blinkOn ? UI.Accent : UI.Text; ver.Cursor = Cursors.Hand;
@@ -887,6 +895,11 @@ namespace TempCleaner
                 btn.Text = L.S("clean"); btn.Enabled = true;
                 app.Recount();
             };
+            // shown only when a new version is out
+            updBtn = UI.Button(this, "", 16, 0, W - 32, 34, false);
+            updBtn.Font = UI.F(9.5f, FontStyle.Bold); updBtn.BackColor = Color.FromArgb(55, 55, 55); updBtn.ForeColor = UI.Accent;
+            updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.Visible = false;
+            updBtn.Click += (o, e) => app.InstallUpdate();
             last = UI.Label(this, "", 16, 0, W - 32 - 130, 18, UI.F(8.5f), UI.Muted);
             // version in the footer, like GitHub; turns into a blinking "update" link when a new release exists
             ver = UI.Label(this, "v" + Program.Version, W - 16 - 130, 0, 130, 18, UI.F(8.5f), UI.Muted, ContentAlignment.MiddleRight);
@@ -929,10 +942,19 @@ namespace TempCleaner
             disk.Top = top; top += 24;
             cs2.Visible = app.S.Cs2Pending;   // "CS2 updated — reset shader cache"
             if (cs2.Visible) { cs2.Text = "● " + L.S("cs2_updated"); cs2.Top = top; top += 22; }
-            btn.Top = top + 4; last.Top = btn.Bottom + 6;
+            btn.Top = top + 4;
             last.Text = Cleaner.LastLine();
+            Relayout();
+        }
+
+        // Places the optional "Update" button under "Clean up" and the footer under them
+        void Relayout()
+        {
+            updBtn.Top = btn.Bottom + 8;
+            last.Top = (updBtn.Visible ? updBtn.Bottom : btn.Bottom) + 6;
             ver.Top = last.Top;
             Height = last.Bottom + 12;
+            if (Visible && !anim.Enabled) { Rectangle wa = Screen.PrimaryScreen.WorkingArea; Top = wa.Bottom - Height - 12; }
         }
 
         readonly System.Windows.Forms.Timer anim = new System.Windows.Forms.Timer { Interval = 10 };
@@ -1504,10 +1526,16 @@ namespace TempCleaner
             Recount();
         }
 
-        // Once a day; a found release makes the panel footer and the widget dot blink
+        // A found release makes the panel footer and the widget dot blink and shows "Update" under "Clean up"
         void CheckUpdate()
         {
-            if (!S.CheckUpdates || upd != null || DateTime.Now - lastUpdateCheck < TimeSpan.FromHours(24)) return;
+            CheckUpdate(TimeSpan.FromHours(6));
+        }
+
+        // minGap: every 6 h in the background, or 1 h when the user opens the panel
+        void CheckUpdate(TimeSpan minGap)
+        {
+            if (!S.CheckUpdates || upd != null || DateTime.Now - lastUpdateCheck < minGap) return;
             lastUpdateCheck = DateTime.Now;
             Task.Run(() => Updater.Latest()).ContinueWith(t => panel.BeginInvoke((Action)(() =>
             {
@@ -1580,6 +1608,7 @@ namespace TempCleaner
             panel.Render(rep);
             panel.ShowNearClock();
             Recount();
+            CheckUpdate(TimeSpan.FromHours(1));
         }
 
         public void OpenSettings()
@@ -1646,7 +1675,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.4";
+        public const string Version = "1.0.5";
 
         [STAThread]
         static void Main(string[] args)

@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.0.13 — 2026-12-19
+
+- Readable everywhere (text contrast at least 4.5:1): the "Clean up" button keeps black text on blue while cleaning (was grey on blue), the pressed blue is lighter, inactive buttons are grey with light grey text, inactive unit switches, the schedule row when it is off and the low-disk warning are easier to read
+- "Done — nothing to remove" instead of "Done: −0 MB"
+
 ## 1.0.12 — 2026-12-19
 
 - Recycle Bin was never emptied on 64-bit Windows: the size query used the 32-bit structure layout, Windows rejected it and the bin looked empty. Fixed — the bin is counted in the panel and emptied when the option is on

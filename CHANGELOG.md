@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 1.0.11 — 2026-12-19
+
+- Taskbar widget: at 125/150 % display scaling it could take its colour from the window above the taskbar and turn light; the colour is now read from the taskbar itself
+
 ## 1.0.10 — 2026-12-19
 
 - Smooth rounded corners: cards, buttons, number fields and the panel bar are drawn with anti-aliasing instead of being clipped (corners were jagged and some buttons lost a pixel on the right)

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TempCleaner — Free Temporary File Cleaner for Windows 10/11</title>
+<meta name="description" content="Free, open-source (~300 KB) temporary file and browser cache cleaner for Windows 10 and 11: cleans at shutdown or on a schedule, no ads, no telemetry, no admin rights.">
+<meta name="author" content="Valerii Sudorgin">
+<link rel="canonical" href="https://kinogrant.github.io/TempCleaner/en/">
+<link rel="alternate" hreflang="ru" href="https://kinogrant.github.io/TempCleaner/">
+<link rel="alternate" hreflang="en" href="https://kinogrant.github.io/TempCleaner/en/">
+<link rel="alternate" hreflang="x-default" href="https://kinogrant.github.io/TempCleaner/en/">
+<link rel="icon" href="../icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TempCleaner">
+<meta property="og:title" content="TempCleaner — Free Temporary File Cleaner for Windows 10/11">
+<meta property="og:description" content="Free, ~300 KB, open source. Cleans temporary files and browser caches, never touches personal files or games.">
+<meta property="og:url" content="https://kinogrant.github.io/TempCleaner/en/">
+<meta property="og:image" content="https://kinogrant.github.io/TempCleaner/og.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TempCleaner",
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "UtilitiesApplication",
+  "description": "Free, open-source temporary file and browser cache cleaner for Windows 10 and 11.",
+  "softwareVersion": "1.0.8",
+  "fileSize": "300KB",
+  "license": "https://opensource.org/licenses/MIT",
+  "downloadUrl": "https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe",
+  "url": "https://kinogrant.github.io/TempCleaner/en/",
+  "screenshot": "https://kinogrant.github.io/TempCleaner/en/settings.png",
+  "inLanguage": ["en", "ru", "uk"],
+  "author": { "@type": "Person", "name": "Valerii Sudorgin", "url": "https://github.com/kinogrant" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<style>
+  :root { --bg:#1c1c1c; --card:#2b2b2b; --text:#e2e2e2; --muted:#b0b0b0; --accent:#4cc2ff; --ok:#78c88c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 "Segoe UI", system-ui, sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:980px; margin:0 auto; padding:24px 20px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header .brand { display:flex; align-items:center; gap:10px; font-weight:600; color:var(--text); text-decoration:none; }
+  header img { width:32px; height:32px; }
+  nav a { margin-left:14px; color:var(--muted); text-decoration:none; }
+  nav a:hover { color:var(--text); }
+  .hero { text-align:center; padding:48px 0 24px; }
+  .hero img.logo { width:88px; height:88px; }
+  h1 { font-size:34px; line-height:1.25; margin:16px 0 10px; }
+  .lead { font-size:19px; color:var(--muted); max-width:720px; margin:0 auto; }
+  .btn { display:inline-block; margin-top:26px; padding:14px 30px; border-radius:8px; background:var(--accent); color:#000; font-weight:700; text-decoration:none; }
+  .btn:hover { filter:brightness(1.1); }
+  .meta { margin-top:12px; color:var(--muted); font-size:14px; }
+  .points { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin:36px 0; }
+  .point { background:var(--card); border-radius:10px; padding:16px 18px; }
+  .point b { display:block; margin-bottom:4px; }
+  .shots { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:flex-start; margin:20px 0 10px; }
+  .shots img { max-width:100%; border-radius:8px; box-shadow:0 6px 24px rgba(0,0,0,.45); }
+  h2 { font-size:24px; margin:44px 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { text-align:left; padding:8px 10px; border-bottom:1px solid #3a3a3a; vertical-align:top; }
+  code { background:#2b2b2b; padding:1px 6px; border-radius:4px; font-size:14px; }
+  pre { background:#2b2b2b; padding:12px 14px; border-radius:8px; overflow-x:auto; }
+  .faq dt { font-weight:600; margin-top:16px; }
+  .faq dd { margin:4px 0 0; color:var(--muted); }
+  .safe { color:var(--ok); }
+  footer { margin-top:56px; color:var(--muted); font-size:14px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="../icon.png" alt="">TempCleaner</a>
+    <nav><a href="#safety">Safety</a><a href="#faq">FAQ</a><a href="https://github.com/kinogrant/TempCleaner">GitHub</a><a href="../" hreflang="ru">Русский</a></nav>
+  </header>
+
+  <section class="hero">
+    <img class="logo" src="../icon.png" alt="TempCleaner icon">
+    <h1>TempCleaner — Free Windows 10/11 Temporary File Cleaner</h1>
+    <p class="lead">A free, open-source app (~300 KB) that frees up space on drive C: by automatically removing temporary files and caches.</p>
+    <a class="btn" href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe">⬇ Download TempCleaner</a>
+    <div class="meta">Windows 10 and 11 · free · MIT · English, Russian, Ukrainian · <a href="#smartscreen">how to check the file</a></div>
+  </section>
+
+  <div class="points">
+    <div class="point"><b class="safe">✓ Safe by default</b>Never touches personal files, games, saves, open or recently changed files.</div>
+    <div class="point"><b>Cleans by itself</b>At PC shutdown, on a schedule or with one click.</div>
+    <div class="point"><b>Always visible</b>The amount of junk on the taskbar and in the tray.</div>
+    <div class="point"><b>Nothing extra</b>No ads, no telemetry, no admin rights.</div>
+  </div>
+
+  <div class="shots">
+    <img src="panel.png" width="340" alt="TempCleaner panel — temporary files and browser cache cleanup" loading="lazy">
+    <img src="settings.png" width="600" alt="TempCleaner automatic Windows cleanup settings" loading="lazy">
+  </div>
+
+  <h2>Who it is for</h2>
+  <ul>
+    <li><b>Low space on C:</b> — laptops and PCs with a 128–256 GB SSD, where gigabytes of cache matter.</li>
+    <li><b>People who forget to clean up</b> — it does it by itself at shutdown.</li>
+    <li><b>People wary of "cleaners"</b> — it removes temporary files only and never touches personal files, games or saves.</li>
+    <li><b>Gamers</b> — does nothing while a full-screen game runs and never deletes the GPU shader cache.</li>
+  </ul>
+
+  <h2>How it works</h2>
+  <ol>
+    <li>Every 5 minutes (configurable) it <b>recounts</b> the junk. Scanning only counts, it never deletes.</li>
+    <li>Shows the amount and a status: small (under 300 MB), moderate (300 MB – 1 GB), large (over 1 GB).</li>
+    <li><b>Deletes</b> only when you decide: the "Clean up" button, at shutdown or restart (default) or on a schedule.</li>
+    <li>Skips files newer than 1 hour (configurable) and files that are in use.</li>
+    <li>After a cleanup it shows a notification with the amount; the history is in "Log".</li>
+  </ol>
+
+  <h2>Why use it if Windows has Storage Sense?</h2>
+  <p>Storage Sense is built into Windows, and it is enough for many people. If it covers your needs, you don't need TempCleaner.</p>
+  <p>TempCleaner adds what Storage Sense lacks: cache cleanup for popular browsers (Chrome, Edge, Firefox and others), cleanup at PC shutdown, a per-category junk counter right on the taskbar and a "keep files newer than N hours" guard.</p>
+
+  <h2 id="safety">What is deleted and what is not</h2>
+  <table>
+    <tr><th>Item</th><th>Folder</th></tr>
+    <tr><td>User temporary files</td><td><code>%TEMP%</code></td></tr>
+    <tr><td>Windows temporary files</td><td><code>C:\Windows\Temp</code> — your own files only</td></tr>
+    <tr><td>Browser cache</td><td>Chrome, Edge, Yandex, Opera, Brave, Vivaldi, Firefox — cache only; passwords, cookies, history and tabs stay</td></tr>
+    <tr><td>Application crash dumps</td><td><code>%LOCALAPPDATA%\CrashDumps</code></td></tr>
+    <tr><td>Windows internet cache</td><td><code>%LOCALAPPDATA%\Microsoft\Windows\INetCache</code></td></tr>
+    <tr><td>Windows error reports</td><td><code>C:\ProgramData\Microsoft\Windows\WER\ReportArchive</code> — your own files only</td></tr>
+    <tr><td>Recycle Bin</td><td>off by default</td></tr>
+  </table>
+  <p><b class="safe">Never deleted:</b> Documents, Desktop, Downloads, OneDrive, game saves, Steam, Epic Games and GOG folders, GPU shader caches (NVIDIA, AMD, Intel, DirectX). This check runs before every file is deleted. Links and junctions are not followed.</p>
+  <p><b>Network:</b> only a new-version check on GitHub; an update is downloaded when you click and is checked with SHA-256. <b>Resources:</b> about 55 MB of RAM and about 0% CPU when idle.</p>
+
+  <h2 id="smartscreen">Install and check the file</h2>
+  <ol>
+    <li>Download <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe">TempCleaner.exe</a> from the <a href="https://github.com/kinogrant/TempCleaner/releases">GitHub releases page</a>.</li>
+    <li>Windows may show "Windows protected your PC": the app is not code-signed yet and has no reputation with Microsoft. Compare the checksum with <code>TempCleaner.exe.sha256</code> from the same release:
+      <pre>(Get-FileHash .\TempCleaner.exe -Algorithm SHA256).Hash</pre>
+      Then "More info" → "Run anyway". There is no need to turn off SmartScreen or your antivirus.</li>
+    <li>Choose the settings and click "Install". No admin rights needed. Uninstall via Settings → Apps.</li>
+  </ol>
+
+  <h2 id="faq">FAQ</h2>
+  <dl class="faq">
+    <dt>Is it safe to delete temporary files in Windows?</dt>
+    <dd>Usually yes: Windows and apps recreate them. TempCleaner also skips recent and open files and never touches personal folders, games or saves.</dd>
+    <dt>How is TempCleaner different from CCleaner and BleachBit?</dt>
+    <dd>It is smaller and simpler: temporary files and caches only, automatically and in the background. No registry cleaning, no ads, no admin rights.</dd>
+    <dt>How do I clean temporary files automatically in Windows 10/11?</dt>
+    <dd>Turn on cleanup at PC shutdown in TempCleaner (on by default) or a schedule.</dd>
+    <dt>Can I free up disk space without deleting games or personal files?</dt>
+    <dd>Yes. Game folders, saves, Documents, Desktop and Downloads are never touched.</dd>
+    <dt>Why does Windows SmartScreen warn about TempCleaner?</dt>
+    <dd>The file is not code-signed yet and has no reputation with Microsoft. Download it only from GitHub and compare the SHA-256 — <a href="#smartscreen">how to check</a>.</dd>
+  </dl>
+
+  <footer>
+    Made by Valerii Sudorgin · <a href="https://github.com/kinogrant/TempCleaner">source code on GitHub</a> · <a href="https://github.com/kinogrant/TempCleaner/issues/new/choose">report a bug</a> · <a href="https://github.com/kinogrant/TempCleaner/discussions">discussions</a> · <a href="https://t.me/kinogrant">Telegram</a> · MIT license
+  </footer>
+</div>
+</body>
+</html>

@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 1.0.7 — 2026-12-19
+
+- Setup and Settings window: "About" (version, author, license, contacts) moved from its own card to the footer, left of the buttons — the window is lower and fits small screens with less scrolling
+
 ## 1.0.6 — 2026-12-19
 
 - Setup and Settings window fits small screens: cards flow into 3–4 columns across the screen instead of growing down, the window is never taller than the screen (minus the taskbar) at 100/125/150 % scaling, and if it still does not fit only the cards scroll — the header and the buttons stay visible

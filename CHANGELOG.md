@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.0.10 — 2026-12-19
+
+- Smooth rounded corners: cards, buttons, number fields and the panel bar are drawn with anti-aliasing instead of being clipped (corners were jagged and some buttons lost a pixel on the right)
+- Taskbar widget takes the taskbar's own colour, so there is no visible box around it; a rounded highlight appears on hover, like Windows' own taskbar buttons
+
 ## 1.0.9 — 2026-12-19
 
 - Panel: the amount bar has rounded ends like its track (the right end of the fill was square)

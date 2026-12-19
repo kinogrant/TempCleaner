@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.0.9.0")]
+[assembly: AssemblyVersion("1.0.10.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.9.0")]
+[assembly: AssemblyFileVersion("1.0.10.0")]
 
 namespace TempCleaner
 {
@@ -765,6 +765,7 @@ namespace TempCleaner
 
         public static void Round(Control c, int r)
         {
+            if (c is RoundPanel || c is RoundButton) { c.Invalidate(); return; } // drawn with smooth corners
             var p = new GraphicsPath(); int w = c.Width, h = c.Height; r = Math.Min(r, Math.Min(w, h) / 2); int d = r * 2;
             p.AddArc(0, 0, d, d, 180, 90); p.AddArc(w - d - 1, 0, d, d, 270, 90);
             p.AddArc(w - d - 1, h - d - 1, d, d, 0, 90); p.AddArc(0, h - d - 1, d, d, 90, 90); p.CloseFigure();
@@ -779,7 +780,7 @@ namespace TempCleaner
 
         public static Button Button(Control parent, string text, int x, int y, int w, int h, bool primary)
         {
-            var b = new Button { Text = text, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = F(10, primary ? FontStyle.Bold : FontStyle.Regular) };
+            var b = new RoundButton { Text = text, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = F(10, primary ? FontStyle.Bold : FontStyle.Regular) };
             b.FlatAppearance.BorderSize = 0;
             b.BackColor = primary ? Accent : Color.FromArgb(60, 60, 60);
             b.ForeColor = primary ? Color.Black : Text;
@@ -861,13 +862,13 @@ namespace TempCleaner
             big = UI.Label(this, "…", 18, 40, 300, 52, UI.F(26, FontStyle.Bold), UI.Text);
             sub = UI.Label(this, "", 21, 90, 300, 20, UI.F(9.5f), UI.Muted);
 
-            barBg = new System.Windows.Forms.Panel { BackColor = Color.FromArgb(60, 60, 60) };
+            barBg = new RoundPanel { BackColor = Color.FromArgb(60, 60, 60) };
             barBg.SetBounds(20, 118, W - 40, 8); Controls.Add(barBg); UI.Round(barBg, UI.R);
-            barFg = new System.Windows.Forms.Panel(); barFg.SetBounds(0, 0, 0, 8); barBg.Controls.Add(barFg);
+            barFg = new RoundPanel(); barFg.SetBounds(0, 0, 0, 8); barBg.Controls.Add(barFg);
             dot = UI.Label(this, "●", 18, 130, 16, 22, UI.F(10), UI.Muted);
             state = UI.Label(this, "", 34, 130, 280, 22, UI.F(9.5f, FontStyle.Bold), UI.Text);
 
-            card = new System.Windows.Forms.Panel { BackColor = UI.Card };
+            card = new RoundPanel { BackColor = UI.Card };
             Controls.Add(card);
             note = UI.Label(this, "", 20, 0, W - 40, 18, UI.F(8.5f), UI.Muted);
             disk = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), UI.Muted);
@@ -1031,7 +1032,9 @@ namespace TempCleaner
             bool hide = FullscreenAppActive() || tr.Bottom - tr.Top < 20; // games / auto-hidden taskbar
             if (hide) { if (Visible) Hide(); return; }
             if (!Visible) Show();
-            SetWindowPos(Handle, (IntPtr)(-1), left - Width - 8, tr.Top + (tr.Bottom - tr.Top - Height) / 2, Width, Height, 0x0010); // HWND_TOPMOST, no activate
+            int y = tr.Top + (tr.Bottom - tr.Top - Height) / 2;
+            SetWindowPos(Handle, (IntPtr)(-1), left - Width - 8, y, Width, Height, 0x0010); // HWND_TOPMOST, no activate
+            try { var c = ScreenPixel(left - 4, y + Height / 2); if (c.ToArgb() != BackColor.ToArgb()) { BackColor = c; Invalidate(); } } catch { } // the gap between widget and tray
         }
 
         // Windows' own answer: a full-screen game (D3D), a presentation or a full-screen app is running
@@ -1065,17 +1068,24 @@ namespace TempCleaner
             }
         }
 
-        protected override void OnSizeChanged(EventArgs e)
+        bool hover;
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+        // The taskbar's colour right next to the widget, so the widget has no visible box (like Windows' own buttons)
+        static Color ScreenPixel(int x, int y)
         {
-            base.OnSizeChanged(e);
-            var old = Region; UI.Round(this, UI.R); if (old != null) old.Dispose(); // same corners as everything else
+            using (var b = new Bitmap(1, 1)) using (var g = Graphics.FromImage(b)) { g.CopyFromScreen(x, y, 0, 0, new Size(1, 1)); return b.GetPixel(0, 0); }
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            if (hover) // rounded highlight, like taskbar buttons
+                using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R))
+                using (var hb = new SolidBrush(Color.FromArgb(28, 255, 255, 255))) g.FillPath(hb, p);
             g.DrawImage(UI.BaseIcon, 4, 10, 20, 20);
-            using (var ring = new SolidBrush(Color.FromArgb(32, 32, 32))) g.FillEllipse(ring, 16, 22, 11, 11);
+            using (var ring = new SolidBrush(BackColor)) g.FillEllipse(ring, 16, 22, 11, 11);
             using (var st = new SolidBrush(status)) g.FillEllipse(st, 18, 24, 7, 7);
             if (updDot) using (var ub = new SolidBrush(UI.Accent)) g.FillEllipse(ub, 1, 7, 7, 7); // blinking: update available
             using (var f1 = UI.F(9, FontStyle.Bold)) using (var f2 = UI.F(7.5f)) using (var b2 = new SolidBrush(Color.FromArgb(210, 210, 210)))
@@ -1088,6 +1098,37 @@ namespace TempCleaner
     }
 
     // ---------------- modern controls for the settings window ----------------
+
+    // Panel with smooth rounded corners (UI.R): BackColor is the fill, the corners show the parent
+    class RoundPanel : System.Windows.Forms.Panel
+    {
+        public RoundPanel() { SetStyle(ControlStyles.ResizeRedraw | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); }
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.Clear(Parent != null ? Parent.BackColor : UI.Bg); g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R)) using (var b = new SolidBrush(BackColor)) g.FillPath(b, p);
+        }
+    }
+
+    // Flat button with smooth rounded corners (UI.R); uses BackColor and FlatAppearance hover/press colours
+    class RoundButton : Button
+    {
+        bool hover, down;
+        public RoundButton() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); }
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.Clear(Parent != null ? Parent.BackColor : UI.Bg); g.SmoothingMode = SmoothingMode.AntiAlias;
+            Color fill = Enabled && down && !FlatAppearance.MouseDownBackColor.IsEmpty ? FlatAppearance.MouseDownBackColor
+                : Enabled && hover && !FlatAppearance.MouseOverBackColor.IsEmpty ? FlatAppearance.MouseOverBackColor : BackColor;
+            using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R)) using (var b = new SolidBrush(fill)) g.FillPath(b, p);
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? ForeColor : UI.Muted,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+        }
+    }
     class Toggle : Control
     {
         bool on;
@@ -1262,7 +1303,7 @@ namespace TempCleaner
         // Rounded card with a title; rows are added inside it
         System.Windows.Forms.Panel Card(int h, string titleKey)
         {
-            var c = new System.Windows.Forms.Panel { BackColor = UI.Card };
+            var c = new RoundPanel { BackColor = UI.Card };
             c.SetBounds(0, 0, ColW, h); c.Tag = h; body.Controls.Add(c); cards.Add(c); UI.Round(c, UI.R); // placed by Arrange
             UI.Label(c, L.S(titleKey), In, 10, c.Width - 2 * In, 22, UI.F(10.5f, FontStyle.Bold), UI.Text);
             return c;
@@ -1290,7 +1331,7 @@ namespace TempCleaner
             var lbl = UI.Label(card, L.S(key), In, y, ColW - 2 * In, 20, UI.F(9), UI.Muted);
             int unit = minutes > 0 && minutes % 1440 == 0 ? 2 : minutes > 0 && minutes % 60 == 0 ? 1 : 0;
 
-            var host = new System.Windows.Forms.Panel { BackColor = Field, Cursor = Cursors.IBeam };
+            var host = new RoundPanel { BackColor = Field, Cursor = Cursors.IBeam };
             host.SetBounds(In, y + 22, 70, 30); card.Controls.Add(host); UI.Round(host, UI.R);
             var box = new TextBox
             {
@@ -1727,7 +1768,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.9";
+        public const string Version = "1.0.10";
 
         [STAThread]
         static void Main(string[] args)

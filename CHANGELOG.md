@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.0.1 — 2026-12-19
+
+- Safer cleanup of shared Windows folders: paths are re-checked right before deleting, only your own files are removed from `C:\Windows\Temp` and error reports
+- Update downloads are checked with SHA-256 from the same release
+- "Check now" button matches the rest of the Settings window
+- Build script finds the C# compiler with vswhere and checks its Microsoft signature
+
 ## 1.0.0 — 2026-12-19
 
 First public release.

@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 1.0.12 — 2026-12-19
+
+- Recycle Bin was never emptied on 64-bit Windows: the size query used the 32-bit structure layout, Windows rejected it and the bin looked empty. Fixed — the bin is counted in the panel and emptied when the option is on
+
 ## 1.0.11 — 2026-12-19
 
 - Taskbar widget: at 125/150 % display scaling it could take its colour from the window above the taskbar and turn light; the colour is now read from the taskbar itself

@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.0.11.0")]
+[assembly: AssemblyVersion("1.0.12.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.11.0")]
+[assembly: AssemblyFileVersion("1.0.12.0")]
 
 namespace TempCleaner
 {
@@ -310,15 +310,25 @@ namespace TempCleaner
             }
         }
 
+        // shellapi.h packs this struct to 1 byte only in 32-bit builds; a 64-bit process needs natural alignment (cbSize 24),
+        // otherwise Windows answers E_INVALIDARG and the Recycle Bin looks empty
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
-        struct SHQUERYRBINFO { public int cbSize; public long i64Size; public long i64NumItems; }
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHQueryRecycleBin(string root, ref SHQUERYRBINFO info);
+        struct SHQUERYRBINFO32 { public int cbSize; public long i64Size; public long i64NumItems; }
+        [StructLayout(LayoutKind.Sequential)]
+        struct SHQUERYRBINFO64 { public int cbSize; public long i64Size; public long i64NumItems; }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHQueryRecycleBinW")] static extern int SHQueryRecycleBin32(string root, ref SHQUERYRBINFO32 info);
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHQueryRecycleBinW")] static extern int SHQueryRecycleBin64(string root, ref SHQUERYRBINFO64 info);
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHEmptyRecycleBin(IntPtr hwnd, string root, uint flags);
 
         static long RecycleBinBytes()
         {
-            var i = new SHQUERYRBINFO { cbSize = Marshal.SizeOf(typeof(SHQUERYRBINFO)) };
-            return SHQueryRecycleBin(null, ref i) == 0 ? i.i64Size : 0;
+            if (IntPtr.Size == 8)
+            {
+                var i = new SHQUERYRBINFO64 { cbSize = Marshal.SizeOf(typeof(SHQUERYRBINFO64)) };
+                return SHQueryRecycleBin64(null, ref i) == 0 ? i.i64Size : 0;
+            }
+            var j = new SHQUERYRBINFO32 { cbSize = Marshal.SizeOf(typeof(SHQUERYRBINFO32)) };
+            return SHQueryRecycleBin32(null, ref j) == 0 ? j.i64Size : 0;
         }
 
         // Bytes per enabled category (+ recycle bin last)
@@ -1794,7 +1804,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.11";
+        public const string Version = "1.0.12";
 
         [STAThread]
         static void Main(string[] args)

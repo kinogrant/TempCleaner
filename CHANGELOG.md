@@ -3,6 +3,7 @@
 ## 1.0.9 — 2026-12-19
 
 - Panel: the amount bar has rounded ends like its track (the right end of the fill was square)
+- One corner radius everywhere: cards, buttons, fields, switches of units, the panel bar and the taskbar widget
 - Settings window: all columns end on one line, the first row of every card starts at the same height, CS2 and Discord controls sit on one line
 
 ## 1.0.8 — 2026-12-19

@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.0.10.0")]
+[assembly: AssemblyVersion("1.0.11.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.10.0")]
+[assembly: AssemblyFileVersion("1.0.11.0")]
 
 namespace TempCleaner
 {
@@ -1034,7 +1034,14 @@ namespace TempCleaner
             if (!Visible) Show();
             int y = tr.Top + (tr.Bottom - tr.Top - Height) / 2;
             SetWindowPos(Handle, (IntPtr)(-1), left - Width - 8, y, Width, Height, 0x0010); // HWND_TOPMOST, no activate
-            try { var c = ScreenPixel(left - 4, y + Height / 2); if (c.ToArgb() != BackColor.ToArgb()) { BackColor = c; Invalidate(); } } catch { } // the gap between widget and tray
+            try
+            {
+                // the gap between widget and tray; ignore anything that is clearly not a taskbar (light window, tooltip)
+                var c = ScreenPixel(left - 4, y + Height / 2);
+                bool lightTheme = c.GetBrightness() > 0.5f && TaskbarIsLight();
+                if ((c.GetBrightness() <= 0.5f || lightTheme) && c.ToArgb() != BackColor.ToArgb()) { BackColor = c; Invalidate(); }
+            }
+            catch { }
         }
 
         // Windows' own answer: a full-screen game (D3D), a presentation or a full-screen app is running
@@ -1068,14 +1075,33 @@ namespace TempCleaner
             }
         }
 
+        static bool TaskbarIsLight()
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                return k != null && Convert.ToInt32(k.GetValue("SystemUsesLightTheme", 0)) == 1;
+        }
+
         bool hover;
         protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
 
         // The taskbar's colour right next to the widget, so the widget has no visible box (like Windows' own buttons)
+        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+        [DllImport("gdi32.dll")] static extern int GetDeviceCaps(IntPtr dc, int index);
+
+        // The app is not DPI-aware: window positions come scaled down (125 % -> x0.8), but screen pixels are physical,
+        // so the point is scaled back before reading the pixel (otherwise it lands above the taskbar)
         static Color ScreenPixel(int x, int y)
         {
-            using (var b = new Bitmap(1, 1)) using (var g = Graphics.FromImage(b)) { g.CopyFromScreen(x, y, 0, 0, new Size(1, 1)); return b.GetPixel(0, 0); }
+            IntPtr dc = GetDC(IntPtr.Zero);
+            double k = 1;
+            try { int logical = GetDeviceCaps(dc, 10), physical = GetDeviceCaps(dc, 117); if (logical > 0 && physical > 0) k = (double)physical / logical; } // VERTRES, DESKTOPVERTRES
+            finally { ReleaseDC(IntPtr.Zero, dc); }
+            using (var b = new Bitmap(1, 1)) using (var g = Graphics.FromImage(b))
+            {
+                g.CopyFromScreen((int)Math.Round(x * k), (int)Math.Round(y * k), 0, 0, new Size(1, 1)); return b.GetPixel(0, 0);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1768,7 +1794,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.10";
+        public const string Version = "1.0.11";
 
         [STAThread]
         static void Main(string[] args)

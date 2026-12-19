@@ -761,9 +761,11 @@ namespace TempCleaner
             };
         }
 
+        public const int R = 8; // one corner radius for every card, button, field and bar in the app
+
         public static void Round(Control c, int r)
         {
-            var p = new GraphicsPath(); int w = c.Width, h = c.Height, d = r * 2;
+            var p = new GraphicsPath(); int w = c.Width, h = c.Height; r = Math.Min(r, Math.Min(w, h) / 2); int d = r * 2;
             p.AddArc(0, 0, d, d, 180, 90); p.AddArc(w - d - 1, 0, d, d, 270, 90);
             p.AddArc(w - d - 1, h - d - 1, d, d, 0, 90); p.AddArc(0, h - d - 1, d, d, 90, 90); p.CloseFigure();
             c.Region = new Region(p);
@@ -783,7 +785,7 @@ namespace TempCleaner
             b.ForeColor = primary ? Color.Black : Text;
             b.FlatAppearance.MouseOverBackColor = primary ? AccentHover : Color.FromArgb(75, 75, 75);
             b.FlatAppearance.MouseDownBackColor = primary ? AccentDown : Color.FromArgb(50, 50, 50);
-            b.SetBounds(x, y, w, h); parent.Controls.Add(b); Round(b, 6); return b;
+            b.SetBounds(x, y, w, h); parent.Controls.Add(b); Round(b, R); return b;
         }
 
         static Bitmap baseIcon;
@@ -860,7 +862,7 @@ namespace TempCleaner
             sub = UI.Label(this, "", 21, 90, 300, 20, UI.F(9.5f), UI.Muted);
 
             barBg = new System.Windows.Forms.Panel { BackColor = Color.FromArgb(60, 60, 60) };
-            barBg.SetBounds(20, 118, W - 40, 8); Controls.Add(barBg); UI.Round(barBg, 4);
+            barBg.SetBounds(20, 118, W - 40, 8); Controls.Add(barBg); UI.Round(barBg, UI.R);
             barFg = new System.Windows.Forms.Panel(); barFg.SetBounds(0, 0, 0, 8); barBg.Controls.Add(barFg);
             dot = UI.Label(this, "●", 18, 130, 16, 22, UI.F(10), UI.Muted);
             state = UI.Label(this, "", 34, 130, 280, 22, UI.F(9.5f, FontStyle.Bold), UI.Text);
@@ -904,7 +906,7 @@ namespace TempCleaner
             sub.Text = L.S("junk");
             // fill gets the same rounded ends as the track; at least one dot wide when there is anything to clean
             barFg.BackColor = c; barFg.Width = total > 0 ? Math.Max(barFg.Height, (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width)) : 0;
-            if (barFg.Width > 0) { var oldRegion = barFg.Region; UI.Round(barFg, 4); if (oldRegion != null) oldRegion.Dispose(); }
+            if (barFg.Width > 0) { var oldRegion = barFg.Region; UI.Round(barFg, UI.R); if (oldRegion != null) oldRegion.Dispose(); }
             dot.ForeColor = c; state.Text = Level.Text(total);
             btn.Text = L.S("clean"); btn.Enabled = total > 0;
             gear.Label = L.S("m_settings");
@@ -917,7 +919,7 @@ namespace TempCleaner
                 UI.Label(card, L.Size(kv.Value), W - 32 - 14 - 72, y, 72, 22, UI.F(9.5f), UI.Muted, ContentAlignment.MiddleRight);
                 y += 25;
             }
-            card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, 8);
+            card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, UI.R);
             int top = card.Bottom + 6;
             note.Text = app.S.MinAgeMinutes > 0 ? L.S("age_note", L.Span(app.S.MinAgeMinutes)) : "";
             note.Top = top; top += note.Text.Length > 0 ? 20 : 0;
@@ -1063,6 +1065,12 @@ namespace TempCleaner
             }
         }
 
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            var old = Region; UI.Round(this, UI.R); if (old != null) old.Dispose(); // same corners as everything else
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
@@ -1162,7 +1170,7 @@ namespace TempCleaner
         {
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
             if (k > 0.01)
-                using (var p = Toggle.Pill(new Rectangle(0, 0, Width - 1, H - 1)))
+                using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, H - 1), UI.R))
                 using (var b = new SolidBrush(Color.FromArgb((int)(255 * k), 55, 55, 55))) g.FillPath(b, p);
             Color c = k > 0.5 ? UI.Text : UI.Muted;
             TextRenderer.DrawText(g, glyph, iconFont, new Rectangle(Width - H, 0, H, H), c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
@@ -1203,14 +1211,14 @@ namespace TempCleaner
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var bg = RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), 6))
+            using (var bg = RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R))
             using (var b = new SolidBrush(Color.FromArgb(55, 55, 55))) g.FillPath(b, bg);
             float w = (float)Width / items.Length;
             for (int i = 0; i < items.Length; i++)
             {
                 var cell = new Rectangle((int)(i * w) + 3, 3, (int)w - 6, Height - 7);
                 if (i == sel)
-                    using (var p = RoundRect(cell, 4)) using (var b = new SolidBrush(Enabled ? UI.Sel : Color.FromArgb(62, 62, 62))) g.FillPath(b, p);
+                    using (var p = RoundRect(cell, UI.R)) using (var b = new SolidBrush(Enabled ? UI.Sel : Color.FromArgb(62, 62, 62))) g.FillPath(b, p);
                 Color tc = i == sel ? (Enabled ? Color.White : UI.Muted) : (Enabled ? UI.Muted : Color.FromArgb(100, 100, 100));
                 TextRenderer.DrawText(g, items[i], Font, cell, tc, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
@@ -1218,6 +1226,7 @@ namespace TempCleaner
 
         public static GraphicsPath RoundRect(Rectangle r, int rad)
         {
+            rad = Math.Min(rad, Math.Min(r.Width, r.Height) / 2);
             var p = new GraphicsPath(); int d = rad * 2;
             p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
             p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p;
@@ -1254,7 +1263,7 @@ namespace TempCleaner
         System.Windows.Forms.Panel Card(int h, string titleKey)
         {
             var c = new System.Windows.Forms.Panel { BackColor = UI.Card };
-            c.SetBounds(0, 0, ColW, h); c.Tag = h; body.Controls.Add(c); cards.Add(c); UI.Round(c, 10); // placed by Arrange
+            c.SetBounds(0, 0, ColW, h); c.Tag = h; body.Controls.Add(c); cards.Add(c); UI.Round(c, UI.R); // placed by Arrange
             UI.Label(c, L.S(titleKey), In, 10, c.Width - 2 * In, 22, UI.F(10.5f, FontStyle.Bold), UI.Text);
             return c;
         }
@@ -1282,7 +1291,7 @@ namespace TempCleaner
             int unit = minutes > 0 && minutes % 1440 == 0 ? 2 : minutes > 0 && minutes % 60 == 0 ? 1 : 0;
 
             var host = new System.Windows.Forms.Panel { BackColor = Field, Cursor = Cursors.IBeam };
-            host.SetBounds(In, y + 22, 70, 30); card.Controls.Add(host); UI.Round(host, 6);
+            host.SetBounds(In, y + 22, 70, 30); card.Controls.Add(host); UI.Round(host, UI.R);
             var box = new TextBox
             {
                 BorderStyle = BorderStyle.None, BackColor = Field, ForeColor = UI.Text, Font = UI.F(11, FontStyle.Bold),
@@ -1374,7 +1383,7 @@ namespace TempCleaner
             var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + Row + 2, 140, 30, false);
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
-            UI.Round(updBtn, 6);
+            UI.Round(updBtn, UI.R);
             Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + Row + 2 + 30 + 8);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
@@ -1403,7 +1412,7 @@ namespace TempCleaner
                 var b = UI.Button(parent, text, ColW - In - 170, y, 170, 30, false);
                 b.Font = UI.F(9); b.BackColor = Field; b.ForeColor = UI.Text;
                 b.FlatAppearance.MouseOverBackColor = UI.Sel; b.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
-                UI.Round(b, 6); return b;
+                UI.Round(b, UI.R); return b;
             };
             if (hasCs2)
             {
@@ -1483,7 +1492,7 @@ namespace TempCleaner
                 contentH = colH.Max() - Gap;
                 // every column ends on the same line: the last card of a shorter column grows to it
                 for (int i = 0; i < cols; i++) if (last[i] != null) last[i].Height += contentH + Gap - colH[i];
-                foreach (var c in cards) { var old = c.Region; UI.Round(c, 10); if (old != null) old.Dispose(); }
+                foreach (var c in cards) { var old = c.Region; UI.Round(c, UI.R); if (old != null) old.Dispose(); }
                 bodyH = Math.Max(3 * Row, Math.Min(contentH, maxH - BodyTop - foot));
                 if (bodyH >= contentH || cols == 1 || cols * (ColW + Gap) - Gap + sb + 2 * Pad <= maxW) break;
                 cols--; // make room for the scrollbar

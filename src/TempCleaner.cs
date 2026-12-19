@@ -36,18 +36,18 @@ namespace TempCleaner
         {
             ["mb"] = new[] { "MB", "МБ", "МБ" },
             ["gb"] = new[] { "GB", "ГБ", "ГБ" },
-            ["junk"] = new[] { "of junk can be removed", "мусора можно удалить", "сміття можна видалити" },
-            ["clean_none"] = new[] { "all clean — no junk", "чисто — мусора нет", "чисто — сміття немає" },
-            ["age_note"] = new[] { "Files newer than {0} are not counted", "Файлы моложе {0} не учитываются", "Файли, молодші за {0}, не враховуються" },
-            ["lvl_ok"] = new[] { "All good", "Всё в порядке", "Усе гаразд" },
-            ["lvl_soon"] = new[] { "Clean up soon", "Скоро стоит очистить", "Незабаром варто очистити" },
-            ["lvl_now"] = new[] { "We recommend cleaning now", "Рекомендуем очистить сейчас", "Радимо очистити зараз" },
-            ["t_temp"] = new[] { "Temporary files", "Временные файлы", "Тимчасові файли" },
-            ["t_wintemp"] = new[] { "Windows Temp", "Temp Windows", "Temp Windows" },
+            ["junk"] = new[] { "can be freed", "можно освободить", "можна звільнити" },
+            ["age_note"] = new[] { "Files newer than {0} are skipped", "Файлы моложе {0} пропускаются", "Файли, молодші за {0}, пропускаються" },
+            ["lvl_ok"] = new[] { "Small amount", "Небольшой объём", "Невеликий обсяг" },
+            ["lvl_soon"] = new[] { "Moderate amount", "Умеренный объём", "Помірний обсяг" },
+            ["lvl_now"] = new[] { "Large amount — worth cleaning", "Большой объём — стоит очистить", "Великий обсяг — варто очистити" },
+            ["lvl_none"] = new[] { "Nothing to clean", "Нет файлов для очистки", "Немає файлів для очищення" },
+            ["t_temp"] = new[] { "User temporary files", "Временные файлы пользователя", "Тимчасові файли користувача" },
+            ["t_wintemp"] = new[] { "Windows temporary files", "Временные файлы Windows", "Тимчасові файли Windows" },
             ["t_browser"] = new[] { "Browser cache", "Кэш браузеров", "Кеш браузерів" },
-            ["t_dumps"] = new[] { "Crash dumps", "Дампы падений", "Дампи збоїв" },
-            ["t_inet"] = new[] { "Windows internet cache", "Интернет-кэш Windows", "Інтернет-кеш Windows" },
-            ["t_wer"] = new[] { "Error reports", "Отчёты об ошибках", "Звіти про помилки" },
+            ["t_dumps"] = new[] { "Application crash dumps", "Дампы сбоев программ", "Дампи збоїв програм" },
+            ["t_inet"] = new[] { "Windows internet cache", "Системный интернет-кэш", "Системний інтернет-кеш" },
+            ["t_wer"] = new[] { "Windows error reports", "Отчёты об ошибках Windows", "Звіти про помилки Windows" },
             ["t_bin"] = new[] { "Recycle Bin", "Корзина", "Кошик" },
             ["disk"] = new[] { "Drive C: {0} GB free of {1} GB", "Диск C: свободно {0} ГБ из {1} ГБ", "Диск C: вільно {0} ГБ з {1} ГБ" },
             ["clean"] = new[] { "Clean up", "Очистить", "Очистити" },
@@ -63,16 +63,19 @@ namespace TempCleaner
             ["m_exit"] = new[] { "Exit", "Выход", "Вихід" },
             ["set_title"] = new[] { "TempCleaner — settings", "TempCleaner — настройки", "TempCleaner — налаштування" },
             ["setup_title"] = new[] { "TempCleaner — setup", "TempCleaner — установка", "TempCleaner — встановлення" },
-            ["setup_hint"] = new[] { "Choose how TempCleaner works. You can change everything later in Settings.", "Выберите, как будет работать TempCleaner. Всё можно поменять позже в настройках.", "Оберіть, як працюватиме TempCleaner. Усе можна змінити пізніше в налаштуваннях." },
+            ["setup_hint"] = new[] { "Frees up disk space by removing temporary files and caches.", "Освобождает место на диске: удаляет временные файлы и кэш.", "Звільняє місце на диску: видаляє тимчасові файли та кеш." },
+            ["safe_line"] = new[] { "✓ Never touches personal files, games or saves · no ads, no telemetry · no admin rights", "✓ Личные файлы, игры и сохранения не трогает · без рекламы и телеметрии · без прав администратора", "✓ Особисті файли, ігри та збереження не чіпає · без реклами й телеметрії · без прав адміністратора" },
             ["s_lang"] = new[] { "Language", "Язык", "Мова" },
             ["s_auto"] = new[] { "Auto", "Авто", "Авто" },
             ["set_head"] = new[] { "Settings", "Настройки", "Налаштування" },
             ["setup_head"] = new[] { "Setup", "Установка", "Встановлення" },
             ["s_about"] = new[] { "About", "О программе", "Про програму" },
             ["about_line"] = new[] { "TempCleaner {0} · author kinogrant", "TempCleaner {0} · автор kinogrant", "TempCleaner {0} · автор kinogrant" },
-            ["thanks"] = new[] { "Thank you for trusting us and choosing our app!", "Спасибо, что доверились нам и выбрали наше приложение!", "Дякуємо, що довірилися нам і обрали наш застосунок!" },
-            ["thanks_where"] = new[] { "TempCleaner is ready: its icon is next to the clock, the widget is on the taskbar.", "TempCleaner готов: значок — рядом с часами, виджет — на панели задач.", "TempCleaner готовий: значок — поруч із годинником, віджет — на панелі завдань." },
-            ["thanks_ok"] = new[] { "Get started", "Начать", "Почати" },
+            ["thanks"] = new[] { "TempCleaner is installed", "TempCleaner установлен", "TempCleaner встановлено" },
+            ["thanks_bg"] = new[] { "It runs in the background and keeps an eye on junk.", "Работает в фоне и сам следит за мусором.", "Працює у фоні й сам стежить за сміттям." },
+            ["thanks_where"] = new[] { "The icon is next to the clock, the widget is on the taskbar. Click the icon to open the panel.", "Значок — рядом с часами, виджет — на панели задач. Нажмите на значок, чтобы открыть панель.", "Значок — поруч із годинником, віджет — на панелі завдань. Натисніть на значок, щоб відкрити панель." },
+            ["thanks_where_nobar"] = new[] { "The icon is next to the clock. Click it to open the panel.", "Значок — рядом с часами. Нажмите на него, чтобы открыть панель.", "Значок — поруч із годинником. Натисніть на нього, щоб відкрити панель." },
+            ["thanks_ok"] = new[] { "Open TempCleaner", "Открыть TempCleaner", "Відкрити TempCleaner" },
             ["l_bug"] = new[] { "Report a bug", "Сообщить об ошибке", "Повідомити про помилку" },
             ["m_about"] = new[] { "About", "О программе", "Про програму" },
             ["copyright"] = new[] { "© 2026 kinogrant. MIT license: you may use and change the code, keep the author's name.", "© 2026 kinogrant. Лицензия MIT: код можно использовать и менять, сохраняя имя автора.", "© 2026 kinogrant. Ліцензія MIT: код можна використовувати і змінювати, зберігаючи ім'я автора." },
@@ -86,15 +89,9 @@ namespace TempCleaner
             ["upd_avail"] = new[] { "Update {0} available", "Доступно обновление {0}", "Доступне оновлення {0}" },
             ["upd_install"] = new[] { "Update to {0}", "Обновить до {0}", "Оновити до {0}" },
             ["upd_loading"] = new[] { "Downloading {0}…", "Скачиваю {0}…", "Завантажую {0}…" },
-            ["changes"] = new[] { "What's new in {0}", "Что нового в {0}", "Що нового в {0}" },
-            ["chg_1"] = new[] { "Taskbar widget and status colors", "Виджет на панели задач и цвета статуса", "Віджет на панелі завдань і кольори статусу" },
-            ["chg_2"] = new[] { "Browser caches, schedule, cleanup at shutdown", "Кэш браузеров, расписание, очистка при выключении", "Кеш браузерів, розклад, очищення при вимкненні" },
-            ["chg_3"] = new[] { "English, Russian and Ukrainian", "Русский, украинский и английский языки", "Українська, російська та англійська мови" },
-            ["chg_4"] = new[] { "Updates from GitHub in one click", "Обновления с GitHub в один клик", "Оновлення з GitHub в один клік" },
-            ["chg_5"] = new[] { "Safer cleanup of shared Windows folders", "Безопаснее очистка общих папок Windows", "Безпечніше очищення спільних папок Windows" },
-            ["chg_6"] = new[] { "Update downloads are checked with SHA-256", "Скачанные обновления сверяются по SHA-256", "Завантажені оновлення звіряються за SHA-256" },
+            ["changes"] = new[] { "Release notes", "История версий", "Історія версій" },
             ["s_cs2"] = new[] { "Counter-Strike 2", "Counter-Strike 2", "Counter-Strike 2" },
-            ["cs2_hint"] = new[] { "Freezes after a CS2 update? Reset the shader cache. It is shared by all games — each rebuilds its shaders once.", "Фризы после обновления CS2? Сбросьте кэш шейдеров. Он общий для всех игр — каждая один раз соберёт шейдеры заново.", "Фризи після оновлення CS2? Скиньте кеш шейдерів. Він спільний для всіх ігор — кожна один раз збере шейдери заново." },
+            ["cs2_hint"] = new[] { "Stutters after a CS2 update? Reset the shader cache by hand — auto-cleanup never touches it. Games rebuild shaders once.", "Фризы после обновления CS2? Сбросьте кэш шейдеров вручную — автоочистка его не трогает. Игры один раз соберут шейдеры заново.", "Фризи після оновлення CS2? Скиньте кеш шейдерів вручну — автоочищення його не чіпає. Ігри один раз зберуть шейдери заново." },
             ["cs2_remind"] = new[] { "Remind me after each CS2 update", "Напоминать после обновления CS2", "Нагадувати після оновлення CS2" },
             ["upd_short"] = new[] { "Update {0} — click", "Обновление {0} — нажмите", "Оновлення {0} — натисніть" },
             ["cs2_short"] = new[] { "CS2 updated — reset shaders", "CS2 обновилась — сбросьте шейдеры", "CS2 оновилася — скиньте шейдери" },
@@ -104,24 +101,21 @@ namespace TempCleaner
             ["cs2_running"] = new[] { "Close Counter-Strike 2 first, then reset the cache.", "Сначала закройте Counter-Strike 2, потом сбросьте кэш.", "Спочатку закрийте Counter-Strike 2, потім скиньте кеш." },
             ["cs2_confirm"] = new[] { "Reset the GPU shader cache (NVIDIA/AMD)?\n\nThe cache is shared by all games: on the next start each game will spend some time rebuilding shaders (heavy games — up to 10–20 minutes).", "Сбросить кэш шейдеров видеокарты (NVIDIA/AMD)?\n\nКэш общий для всех игр: при следующем запуске каждая игра потратит время на сборку шейдеров (тяжёлые игры — до 10–20 минут).", "Скинути кеш шейдерів відеокарти (NVIDIA/AMD)?\n\nКеш спільний для всіх ігор: під час наступного запуску кожна гра витратить час на збирання шейдерів (важкі ігри — до 10–20 хвилин)." },
             ["cs2_done"] = new[] { "Shader cache reset: {0} files, {1}. Start CS2 — the first match may load a bit longer.", "Кэш шейдеров сброшен: файлов {0}, {1}. Запустите CS2 — первый матч может загружаться чуть дольше.", "Кеш шейдерів скинуто: файлів {0}, {1}. Запустіть CS2 — перший матч може завантажуватися трохи довше." },
-            ["s_apps"] = new[] { "Apps", "Приложения", "Застосунки" },
-            ["app_discord"] = new[] { "Discord: hardware acceleration — draws with the video card, does not load the CPU. Old settings are kept in settings.json.bak.", "Discord: аппаратное ускорение — рисует видеокартой, не грузит процессор. Прежние настройки — в settings.json.bak.", "Discord: апаратне прискорення — малює відеокартою, не вантажить процесор. Попередні налаштування — у settings.json.bak." },
-            ["app_fix"] = new[] { "Optimize Discord", "Оптимизировать Discord", "Оптимізувати Discord" },
-            ["app_done"] = new[] { "Discord is optimized", "Discord оптимизирован", "Discord оптимізовано" },
+            ["s_apps"] = new[] { "Discord", "Discord", "Discord" },
+            ["app_discord"] = new[] { "Hardware acceleration: Discord draws with the video card and loads the CPU less. Changes one setting — you can undo it.", "Аппаратное ускорение: Discord рисует видеокартой и меньше грузит процессор. Меняется одна настройка — её можно вернуть.", "Апаратне прискорення: Discord малює відеокартою й менше вантажить процесор. Змінюється одне налаштування — його можна повернути." },
+            ["app_fix"] = new[] { "Turn on acceleration", "Включить ускорение", "Увімкнути прискорення" },
+            ["app_done"] = new[] { "Already on", "Уже включено", "Уже ввімкнено" },
+            ["app_undo"] = new[] { "Undo", "Вернуть как было", "Повернути як було" },
             ["app_close_discord"] = new[] { "Close Discord first (also in the tray), then click again.", "Сначала закройте Discord (и в трее), потом нажмите снова.", "Спочатку закрийте Discord (і в треї), потім натисніть знову." },
             ["app_fail"] = new[] { "Could not change Discord settings.", "Не удалось изменить настройки Discord.", "Не вдалося змінити налаштування Discord." },
-            ["chg_11"] = new[] { "Pauses while a full-screen game runs, works at background priority", "Не работает во время полноэкранной игры, работает с фоновым приоритетом", "Не працює під час повноекранної гри, працює з фоновим пріоритетом" },
-            ["chg_10"] = new[] { "Apps: optimize Discord in one click", "Приложения: оптимизация Discord в один клик", "Застосунки: оптимізація Discord в один клік" },
-            ["chg_9"] = new[] { "CS2: one-click shader cache reset and a reminder after game updates", "CS2: сброс кэша шейдеров в один клик и напоминание после обновлений игры", "CS2: скидання кешу шейдерів в один клік і нагадування після оновлень гри" },
-            ["chg_8"] = new[] { "Shader caches, games and saves are never deleted", "Кэш шейдеров, игры и сохранения никогда не удаляются", "Кеш шейдерів, ігри та збереження ніколи не видаляються" },
-            ["chg_7"] = new[] { "Unified button style in Settings", "Единый стиль кнопок в настройках", "Єдиний стиль кнопок у налаштуваннях" },
-            ["s_check"] = new[] { "Monitoring", "Проверка", "Перевірка" },
-            ["s_check_every"] = new[] { "Check for junk every", "Проверять мусор каждые", "Перевіряти сміття кожні" },
-            ["s_age"] = new[] { "Do not touch files newer than", "Не трогать файлы моложе", "Не чіпати файли, молодші за" },
-            ["s_when"] = new[] { "When to clean", "Когда чистить", "Коли чистити" },
+            ["s_check"] = new[] { "Scan", "Проверка", "Перевірка" },
+            ["s_check_every"] = new[] { "Recount space every", "Пересчитывать объём каждые", "Перераховувати обсяг кожні" },
+            ["s_check_note"] = new[] { "Scanning only counts, never deletes", "Проверка только считает, ничего не удаляет", "Перевірка лише рахує, нічого не видаляє" },
+            ["s_age"] = new[] { "Keep files newer than", "Не удалять файлы моложе", "Не видаляти файли, молодші за" },
+            ["s_when"] = new[] { "Automatic cleanup", "Автоматическая очистка", "Автоматичне очищення" },
             ["s_shutdown"] = new[] { "When the PC shuts down or restarts", "При выключении и перезагрузке ПК", "При вимкненні та перезавантаженні ПК" },
-            ["s_schedule"] = new[] { "Automatically every", "Автоматически каждые", "Автоматично кожні" },
-            ["s_schedule_on"] = new[] { "Clean automatically on schedule", "Чистить автоматически по расписанию", "Чистити автоматично за розкладом" },
+            ["s_schedule"] = new[] { "Run cleanup every", "Очищать каждые", "Очищати кожні" },
+            ["s_schedule_on"] = new[] { "Scheduled cleanup", "Очистка по расписанию", "Очищення за розкладом" },
             ["u_min"] = new[] { "minutes", "минут", "хвилин" },
             ["u_hour"] = new[] { "hours", "часов", "годин" },
             ["u_day"] = new[] { "days", "дней", "днів" },
@@ -129,7 +123,7 @@ namespace TempCleaner
             ["u_hour_s"] = new[] { "h", "ч", "год" },
             ["u_day_s"] = new[] { "d", "дн.", "дн." },
             ["s_what"] = new[] { "What to clean", "Что чистить", "Що чистити" },
-            ["s_view"] = new[] { "Display", "Отображение", "Відображення" },
+            ["s_view"] = new[] { "Interface and startup", "Интерфейс и запуск", "Інтерфейс і запуск" },
             ["s_bar"] = new[] { "Show widget on the taskbar", "Показывать виджет на панели задач", "Показувати віджет на панелі завдань" },
             ["s_popup"] = new[] { "Open the panel by clicking the icon", "Открывать панель по клику на значок", "Відкривати панель кліком по значку" },
             ["s_notify"] = new[] { "Notify after cleanup", "Уведомлять после очистки", "Сповіщати після очистки" },
@@ -150,25 +144,6 @@ namespace TempCleaner
             string s = v[Lang == "ru" ? 1 : Lang == "uk" ? 2 : 0];
             return a.Length > 0 ? string.Format(s, a) : s;
         }
-
-        // Shown once after install, one at random
-        static readonly string[][] Wishes =
-        {
-            new[] { "May your PC always run fast and your drive stay free.", "Пусть ваш компьютер всегда работает быстро, а диск остаётся свободным.", "Нехай ваш комп'ютер завжди працює швидко, а диск залишається вільним." },
-            new[] { "Have a great day and a clean desktop!", "Отличного дня и чистого рабочего стола!", "Чудового дня і чистого робочого столу!" },
-            new[] { "Less junk on the disk — more room for great things.", "Меньше мусора на диске — больше места для важного.", "Менше сміття на диску — більше місця для важливого." },
-            new[] { "May every game load fast and every win be yours.", "Пусть каждая игра загружается быстро, а победы будут вашими.", "Нехай кожна гра завантажується швидко, а перемоги будуть вашими." },
-            new[] { "Enjoy a calm, fast and tidy computer.", "Наслаждайтесь спокойным, быстрым и аккуратным компьютером.", "Насолоджуйтеся спокійним, швидким і охайним комп'ютером." },
-            new[] { "Wishing you productive work and pleasant rest.", "Желаем продуктивной работы и приятного отдыха.", "Бажаємо продуктивної роботи та приємного відпочинку." },
-            new[] { "We'll take care of the junk — you take care of your plans.", "О мусоре позаботимся мы, а вы — о своих планах.", "Про сміття подбаємо ми, а ви — про свої плани." },
-            new[] { "May your browser fly and your files never get lost.", "Пусть браузер летает, а нужные файлы всегда находятся.", "Нехай браузер літає, а потрібні файли завжди знаходяться." },
-            new[] { "Good luck, inspiration and plenty of free gigabytes!", "Удачи, вдохновения и побольше свободных гигабайт!", "Удачі, натхнення і побільше вільних гігабайтів!" },
-            new[] { "Have a smooth day — without lags and extra clutter.", "Лёгкого дня — без тормозов и лишнего хлама.", "Легкого дня — без гальм і зайвого мотлоху." },
-            new[] { "May your computer serve you long and faithfully.", "Пусть ваш компьютер служит вам долго и верно.", "Нехай ваш комп'ютер служить вам довго і вірно." },
-            new[] { "Thank you for being with us. Have a wonderful time!", "Спасибо, что вы с нами. Приятного времяпрепровождения!", "Дякуємо, що ви з нами. Приємного проведення часу!" },
-        };
-
-        public static string Wish() { var w = Wishes[new Random().Next(Wishes.Length)]; return w[Lang == "ru" ? 1 : Lang == "uk" ? 2 : 0]; }
 
         public static string Detect()
         {
@@ -268,6 +243,7 @@ namespace TempCleaner
     {
         static readonly object Gate = new object();
         public static string LogFile { get { return Path.Combine(Settings.Dir, "log.txt"); } }
+        public static void OpenLog() { if (File.Exists(LogFile)) Process.Start("notepad.exe", "\"" + LogFile + "\""); }
 
         static IEnumerable<string> Dirs(string path) { try { return Directory.Exists(path) ? Directory.GetDirectories(path) : new string[0]; } catch { return new string[0]; } }
 
@@ -591,20 +567,27 @@ namespace TempCleaner
 
         public static bool DiscordRunning { get { return new[] { "Discord", "DiscordPTB", "DiscordCanary" }.Any(n => Process.GetProcessesByName(n).Length > 0); } }
 
-        // Hardware acceleration on: Discord renders with the video card instead of loading the CPU (matters on gaming PCs)
-        public static int OptimizeDiscord()
+        // true = we turned acceleration on earlier (our backup is still there), so "Undo" can turn it off again
+        public static bool DiscordChangedByUs() { return DiscordSettingsFiles().Any(f => File.Exists(f + ".bak")); }
+
+        // Hardware acceleration on: Discord renders with the video card instead of loading the CPU (matters on gaming PCs).
+        // on = false undoes our change: only the files we changed (they have our .bak) get the key back to false.
+        public static int SetDiscordAcceleration(bool on)
         {
             int changed = 0;
             foreach (string f in DiscordSettingsFiles())
             {
                 string t = File.ReadAllText(f);
                 var m = HwAccel.Match(t);
-                if (!m.Success || m.Groups[1].Value == "true") continue;
-                File.Copy(f, f + ".bak", true);                       // the user's original settings stay next to it
-                File.WriteAllText(f, HwAccel.Replace(t, "\"enableHardwareAcceleration\": true", 1), new System.Text.UTF8Encoding(false));
+                if (!m.Success) continue;
+                if (on && m.Groups[1].Value == "true") continue;
+                if (!on && !File.Exists(f + ".bak")) continue;
+                if (on) File.Copy(f, f + ".bak", true);               // the user's original settings stay next to it
+                File.WriteAllText(f, HwAccel.Replace(t, "\"enableHardwareAcceleration\": " + (on ? "true" : "false"), 1), new System.Text.UTF8Encoding(false));
+                if (!on) File.Delete(f + ".bak");
                 changed++;
             }
-            if (changed > 0) Cleaner.Log("discord-hwaccel | " + changed + " files");
+            if (changed > 0) Cleaner.Log("discord-hwaccel " + (on ? "on" : "undo") + " | " + changed + " files");
             return changed;
         }
     }
@@ -668,16 +651,16 @@ namespace TempCleaner
 
     static class Level
     {
-        // green < 300 MB, yellow 300 MB – 1 GB, red > 1 GB
+        // green < 300 MB, yellow 300 MB – 1 GB, orange > 1 GB; red is kept for real errors, junk is not a danger
         public static Color Of(long bytes)
         {
             double mb = bytes / 1048576.0;
-            return mb >= 1024 ? Color.FromArgb(232, 72, 85) : mb >= 300 ? Color.FromArgb(250, 190, 60) : Color.FromArgb(70, 200, 120);
+            return mb >= 1024 ? Color.FromArgb(240, 130, 50) : mb >= 300 ? Color.FromArgb(250, 190, 60) : Color.FromArgb(70, 200, 120);
         }
         public static string Text(long bytes)
         {
             double mb = bytes / 1048576.0;
-            return L.S(mb >= 1024 ? "lvl_now" : mb >= 300 ? "lvl_soon" : "lvl_ok");
+            return L.S(bytes <= 0 ? "lvl_none" : mb >= 1024 ? "lvl_now" : mb >= 300 ? "lvl_soon" : "lvl_ok");
         }
     }
 
@@ -760,7 +743,7 @@ namespace TempCleaner
     static class UI
     {
         public static readonly Color Bg = Color.FromArgb(32, 32, 32), Card = Color.FromArgb(43, 43, 43), Text = Color.FromArgb(226, 226, 226),
-            Muted = Color.FromArgb(160, 160, 160), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(0, 103, 192),
+            Muted = Color.FromArgb(176, 176, 176), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(0, 103, 192),
             Soft = Color.FromArgb(84, 124, 148), Sel = Color.FromArgb(78, 78, 78); // calm "on" state; bright Accent only on the main action
 
         public static Font F(float size, FontStyle st = FontStyle.Regular) { return new Font("Segoe UI", size, st); }
@@ -840,6 +823,7 @@ namespace TempCleaner
         readonly Label big, sub, dot, state, disk, last, note, ver, cs2;
         readonly IconPill gear;
         readonly Button updBtn;
+        UpdateInfo update;
 
         public void SetUpdate(UpdateInfo u, bool blinkOn)
         {
@@ -850,8 +834,9 @@ namespace TempCleaner
                 if (show) updBtn.Text = L.S("upd_install", u.Version);
                 Relayout();
             }
-            if (u == null) { ver.Text = "v" + Program.Version; ver.ForeColor = UI.Muted; ver.Cursor = Cursors.Default; return; }
-            ver.Text = (blinkOn ? "● " : "○ ") + L.S("upd_install", u.Version);
+            update = u;
+            if (u == null) { ver.Text = L.S("m_log"); ver.ForeColor = Color.FromArgb(150, 188, 210); ver.Cursor = Cursors.Hand; return; }
+            ver.Text = (blinkOn ? "● " : "○ ") + "v" + u.Version; // the full "Update to" button is right above
             ver.ForeColor = blinkOn ? UI.Accent : UI.Text; ver.Cursor = Cursors.Hand;
         }
         readonly System.Windows.Forms.Panel barBg, barFg, card;
@@ -900,10 +885,11 @@ namespace TempCleaner
             updBtn.Font = UI.F(9.5f, FontStyle.Bold); updBtn.BackColor = Color.FromArgb(55, 55, 55); updBtn.ForeColor = UI.Accent;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.Visible = false;
             updBtn.Click += (o, e) => app.InstallUpdate();
-            last = UI.Label(this, "", 16, 0, W - 32 - 130, 18, UI.F(8.5f), UI.Muted);
+            last = UI.Label(this, "", 16, 0, W - 32 - 80, 18, UI.F(8.5f), UI.Muted);
             // version in the footer, like GitHub; turns into a blinking "update" link when a new release exists
-            ver = UI.Label(this, "v" + Program.Version, W - 16 - 130, 0, 130, 18, UI.F(8.5f), UI.Muted, ContentAlignment.MiddleRight);
-            ver.Click += (o, e) => app.InstallUpdate();
+            ver = UI.Label(this, L.S("m_log"), W - 16 - 80, 0, 80, 18, UI.F(8.5f), Color.FromArgb(150, 188, 210), ContentAlignment.MiddleRight);
+            ver.Cursor = Cursors.Hand;
+            ver.Click += (o, e) => { if (update != null) app.InstallUpdate(); else { Hide(); Cleaner.OpenLog(); } };
             Deactivate += (o, e) => Hide();
             KeyDown += (o, e) => { if (e.KeyCode == Keys.Escape) Hide(); };
         }
@@ -913,18 +899,18 @@ namespace TempCleaner
             long total = rep.Sum(x => x.Value);
             Color c = Level.Of(total);
             big.Text = L.Size(total);
-            sub.Text = total > 0 ? L.S("junk") : L.S("clean_none");
+            sub.Text = L.S("junk");
             barFg.BackColor = c; barFg.Width = (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width);
             dot.ForeColor = c; state.Text = Level.Text(total);
-            btn.Text = L.S("clean");
+            btn.Text = L.S("clean"); btn.Enabled = total > 0;
             gear.Label = L.S("m_settings");
 
             foreach (Control ctl in card.Controls.Cast<Control>().ToList()) ctl.Dispose();
             int y = 10;
             foreach (var kv in rep)
             {
-                UI.Label(card, L.S(kv.Key), 14, y, 190, 22, UI.F(9.5f), UI.Text);
-                UI.Label(card, L.Size(kv.Value), 190, y, W - 32 - 204, 22, UI.F(9.5f), UI.Muted, ContentAlignment.MiddleRight);
+                UI.Label(card, L.S(kv.Key), 14, y, W - 32 - 14 - 72, 22, UI.F(9.5f), UI.Text);
+                UI.Label(card, L.Size(kv.Value), W - 32 - 14 - 72, y, 72, 22, UI.F(9.5f), UI.Muted, ContentAlignment.MiddleRight);
                 y += 25;
             }
             card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, 8);
@@ -1243,7 +1229,7 @@ namespace TempCleaner
         static readonly int[] UnitMinutes = { 1, 60, 1440 };
         static readonly Color Field = Color.FromArgb(55, 55, 55);
         const int ColW = 360, Gap = 12, Pad = 20, In = 14, Row = 32, Head = 40; // one spacing scale for the whole window
-        const int BodyTop = 72; // header above the cards; "About" and the buttons below them
+        const int BodyTop = 92; // header above the cards; "About" and the buttons below them
         List<Control> cards = new List<Control>();
         System.Windows.Forms.Panel body;
         FlowLayoutPanel about;
@@ -1324,7 +1310,8 @@ namespace TempCleaner
             var logo = new PictureBox { Image = UI.BaseIcon, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent };
             logo.SetBounds(Pad, 18, 44, 44); Controls.Add(logo);
             UI.Label(this, L.S(setup ? "setup_head" : "set_head"), Pad + 56, 16, 600, 28, UI.F(15, FontStyle.Bold), UI.Text);
-            UI.Label(this, setup ? L.S("setup_hint") : "TempCleaner " + Program.Version, Pad + 57, 44, 640, 20, UI.F(9), UI.Muted);
+            UI.Label(this, L.S("setup_hint"), Pad + 57, 44, 900, 20, UI.F(9), UI.Muted);
+            UI.Label(this, L.S("safe_line"), Pad + 57, 64, 900, 20, UI.F(9), Color.FromArgb(120, 200, 140));
 
             const int Period = 56; // label + field row
             var lang = Card(Head + 32 + In, "s_lang");
@@ -1333,9 +1320,10 @@ namespace TempCleaner
             langSeg.SetBounds(In, Head, ColW - 2 * In, 32); lang.Controls.Add(langSeg);
             langSeg.Changed += () => { s.Lang = codes[langSeg.Selected]; L.Apply(s); BeginInvoke((Action)Build); };
 
-            var chk = Card(Head + 2 * Period + In, "s_check");
+            var chk = Card(Head + 2 * Period + 20 + In, "s_check");
             var check = PeriodRow(chk, "s_check_every", s.CheckMinutes, 1, Head);
             var age = PeriodRow(chk, "s_age", s.MinAgeMinutes, 0, Head + Period);
+            UI.Label(chk, L.S("s_check_note"), In, Head + 2 * Period + 2, ColW - 2 * In, 18, UI.F(9), UI.Muted);
 
             string[] what = { "t_temp", "t_wintemp", "t_browser", "t_dumps", "t_inet", "t_wer", "t_bin" };
             int whenH = Head + 2 * Row + Period + In;
@@ -1360,7 +1348,7 @@ namespace TempCleaner
             var cNot = ToggleRow(view, "s_notify", s.Notify, Head + 2 * Row);
             var cAuto = ToggleRow(view, "s_autostart", s.Autostart, Head + 3 * Row);
 
-            int rowH = Head + 5 * 22 + In + 10;
+            int rowH = Head + 96 + In;
             // About: in the footer left of the buttons, wraps to the width Arrange gives it
             about = new FlowLayoutPanel { AutoSize = true, BackColor = UI.Bg, Margin = Padding.Empty }; Controls.Add(about);
             Func<string, float, Color, Label> line = (t, size, c) =>
@@ -1383,8 +1371,7 @@ namespace TempCleaner
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
             UI.Round(updBtn, 6);
-            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_11") + " · " + L.S("chg_9") + " · " + L.S("chg_10"),
-                In, Head + 64, ColW - 2 * In, 68, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+            Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + 68);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
             {
@@ -1428,13 +1415,18 @@ namespace TempCleaner
             {
                 var ap = Card(extraH, "s_apps");
                 UI.Label(ap, L.S("app_discord"), In, Head - 4, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
-                bool dOk = Apps.DiscordOptimized();
-                var db = smallBtn(ap, L.S(dOk ? "app_done" : "app_fix"), Head + 50);
-                if (dOk) { db.Enabled = false; db.ForeColor = UI.Muted; }
+                var db = smallBtn(ap, "", Head + 50);
+                Action syncDb = () =>
+                {
+                    bool on = Apps.DiscordOptimized(), ours = Apps.DiscordChangedByUs();
+                    db.Text = L.S(!on ? "app_fix" : ours ? "app_undo" : "app_done");
+                    db.Enabled = !on || ours; db.ForeColor = db.Enabled ? UI.Text : UI.Muted;
+                };
+                syncDb();
                 db.Click += (o, e) =>
                 {
                     if (Apps.DiscordRunning) { MessageBox.Show(this, L.S("app_close_discord"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-                    try { Apps.OptimizeDiscord(); db.Text = L.S("app_done"); db.Enabled = false; db.ForeColor = UI.Muted; }
+                    try { Apps.SetDiscordAcceleration(!Apps.DiscordOptimized()); syncDb(); }
                     catch { MessageBox.Show(this, L.S("app_fail"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 };
             }
@@ -1502,7 +1494,7 @@ namespace TempCleaner
     // ---------------- "thank you" window after install ----------------
     class ThanksForm : Form
     {
-        public ThanksForm()
+        public ThanksForm(bool widget)
         {
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = true; TopMost = true;
             StartPosition = FormStartPosition.CenterScreen; BackColor = UI.Bg; ForeColor = UI.Text; Font = UI.F(9.5f);
@@ -1512,8 +1504,8 @@ namespace TempCleaner
             var logo = new PictureBox { Image = UI.BaseIcon, SizeMode = PictureBoxSizeMode.Zoom };
             logo.SetBounds((W - 72) / 2, P, 72, 72); Controls.Add(logo);
             UI.Label(this, L.S("thanks"), P, P + 84, W - 2 * P, 52, UI.F(13, FontStyle.Bold), UI.Text, ContentAlignment.MiddleCenter);
-            UI.Label(this, L.Wish(), P, P + 140, W - 2 * P, 44, UI.F(10), UI.Text, ContentAlignment.MiddleCenter);
-            UI.Label(this, L.S("thanks_where"), P, P + 188, W - 2 * P, 36, UI.F(9), UI.Muted, ContentAlignment.MiddleCenter);
+            UI.Label(this, L.S("thanks_bg"), P, P + 140, W - 2 * P, 44, UI.F(10), UI.Text, ContentAlignment.MiddleCenter);
+            UI.Label(this, L.S(widget ? "thanks_where" : "thanks_where_nobar"), P, P + 184, W - 2 * P, 44, UI.F(9), UI.Muted, ContentAlignment.MiddleCenter);
             var ok = UI.Button(this, L.S("thanks_ok"), (W - 200) / 2, P + 236, 200, 40, true);
             ok.Click += (o, e) => Close();
             AcceptButton = ok;
@@ -1630,7 +1622,7 @@ namespace TempCleaner
             m.Items.Add(L.S("m_open"), null, (o, e) => TogglePanel());
             m.Items.Add(L.S("m_clean"), null, async (o, e) => { var r = await Task.Run(() => Cleaner.Clean(S, "manual")); Notify(r); Recount(); });
             m.Items.Add(L.S("m_settings"), null, (o, e) => OpenSettings());
-            m.Items.Add(L.S("m_log"), null, (o, e) => { if (File.Exists(Cleaner.LogFile)) Process.Start("notepad.exe", "\"" + Cleaner.LogFile + "\""); });
+            m.Items.Add(L.S("m_log"), null, (o, e) => Cleaner.OpenLog());
             m.Items.Add(L.S("m_about"), null, (o, e) => OpenSettings());
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(L.S("m_exit"), null, (o, e) => { icon.Visible = false; if (bar != null) bar.Close(); ExitThread(); });
@@ -1744,7 +1736,7 @@ namespace TempCleaner
 
             Settings s = Settings.Load();
             L.Apply(s);
-            if (a.Contains("--thanks")) { using (var t = new ThanksForm()) t.ShowDialog(); return; } // preview of the after-install window
+            if (a.Contains("--thanks")) { using (var t = new ThanksForm(s.TaskbarWidget)) t.ShowDialog(); return; } // preview of the after-install window
 
             // first run from a download folder = setup wizard
             if (!Setup.IsInstalled && !a.Contains("--portable"))
@@ -1753,7 +1745,7 @@ namespace TempCleaner
                 Application.Run(f);
                 if (f.Done)
                 {
-                    using (var thanks = new ThanksForm()) thanks.ShowDialog();
+                    using (var thanks = new ThanksForm(s.TaskbarWidget)) thanks.ShowDialog();
                     Process.Start(Setup.Exe, "--show");
                 }
                 return;

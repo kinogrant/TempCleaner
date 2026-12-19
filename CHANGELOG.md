@@ -3,6 +3,13 @@
 ## 1.0.7 — 2026-12-19
 
 - Setup and Settings window: "About" (version, author, license, contacts) moved from its own card to the footer, left of the buttons — the window is lower and fits small screens with less scrolling
+- Clearer wording after an independent UX review: what the app does and what it never touches is said at the top of the window; "Recount space every", "Keep files newer than", "Scanning only counts, never deletes"; plainer names of the cleanup items
+- Neutral status: small / moderate / large amount, orange instead of red (red is for real errors); "Nothing to clean" and a disabled button when there is nothing to remove
+- After-install window says what was installed and where the icon is; "Open TempCleaner" opens the panel
+- Discord card: "Undo" turns hardware acceleration back off (only if TempCleaner turned it on)
+- Panel footer: "Log" link to the cleanup history; Updates card links to release notes instead of an outdated "What's new"
+- Brighter secondary text
+- README: Russian first, English below, what is deleted and never deleted (with folders), how to check the exe when SmartScreen warns
 
 ## 1.0.6 — 2026-12-19
 

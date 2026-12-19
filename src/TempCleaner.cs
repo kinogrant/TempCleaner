@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.0.12.0")]
+[assembly: AssemblyVersion("1.0.13.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.12.0")]
+[assembly: AssemblyFileVersion("1.0.13.0")]
 
 namespace TempCleaner
 {
@@ -53,6 +53,7 @@ namespace TempCleaner
             ["clean"] = new[] { "Clean up", "Очистить", "Очистити" },
             ["cleaning"] = new[] { "Cleaning…", "Чищу…", "Чищу…" },
             ["done"] = new[] { "Done: −{0}", "Готово: −{0}", "Готово: −{0}" },
+            ["done_none"] = new[] { "Done — nothing to remove", "Готово — удалять нечего", "Готово — видаляти нічого" },
             ["last"] = new[] { "Cleaned {0}: −{1}", "Очищено {0}: −{1}", "Очищено {0}: −{1}" },
             ["never"] = new[] { "No cleanups yet", "Очистки ещё не было", "Очищень ще не було" },
             ["tip"] = new[] { "TempCleaner: {0} of junk — {1}", "TempCleaner: мусора {0} — {1}", "TempCleaner: сміття {0} — {1}" },
@@ -755,8 +756,9 @@ namespace TempCleaner
     static class UI
     {
         public static readonly Color Bg = Color.FromArgb(32, 32, 32), Card = Color.FromArgb(43, 43, 43), Text = Color.FromArgb(226, 226, 226),
-            Muted = Color.FromArgb(176, 176, 176), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(0, 103, 192),
-            Soft = Color.FromArgb(84, 124, 148), Sel = Color.FromArgb(78, 78, 78); // calm "on" state; bright Accent only on the main action
+            Muted = Color.FromArgb(176, 176, 176), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(52, 170, 235),
+            Soft = Color.FromArgb(84, 124, 148), Sel = Color.FromArgb(78, 78, 78), // calm "on" state; bright Accent only on the main action
+            Dim = Color.FromArgb(160, 160, 160); // inactive text: still at least 4.5:1 on cards and fields
 
         public static Font F(float size, FontStyle st = FontStyle.Regular) { return new Font("Segoe UI", size, st); }
 
@@ -886,13 +888,15 @@ namespace TempCleaner
             cs2.Cursor = Cursors.Hand; cs2.Visible = false;
             cs2.Click += (o, e) => app.ResetCs2Cache();
             btn = UI.Button(this, L.S("clean"), 16, 0, W - 32, 38, true);
+            bool busy = false; // while cleaning the button keeps its colours (black on blue), clicks are ignored
             btn.Click += async (o, e) =>
             {
-                btn.Enabled = false; btn.Text = L.S("cleaning");
+                if (busy) return;
+                busy = true; btn.Text = L.S("cleaning");
                 var r = await Task.Run(() => Cleaner.Clean(app.S, "manual"));
-                btn.Text = L.S("done", L.Size(r.Bytes));
-                await Task.Delay(1000);
-                btn.Text = L.S("clean"); btn.Enabled = true;
+                btn.Text = r.Bytes > 0 ? L.S("done", L.Size(r.Bytes)) : L.S("done_none");
+                await Task.Delay(1500);
+                btn.Text = L.S("clean"); busy = false;
                 app.Recount();
             };
             // shown only when a new version is out
@@ -939,7 +943,7 @@ namespace TempCleaner
                 var d = new DriveInfo("C");
                 long free = d.AvailableFreeSpace / 1073741824, size = d.TotalSize / 1073741824;
                 disk.Text = L.S("disk", free, size);
-                disk.ForeColor = free < 20 ? Color.FromArgb(232, 72, 85) : UI.Muted;
+                disk.ForeColor = free < 20 ? Color.FromArgb(240, 100, 110) : UI.Muted;
             }
             catch { disk.Text = ""; }
             disk.Top = top; top += 24;
@@ -1158,8 +1162,9 @@ namespace TempCleaner
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.Clear(Parent != null ? Parent.BackColor : UI.Bg); g.SmoothingMode = SmoothingMode.AntiAlias;
-            Color fill = Enabled && down && !FlatAppearance.MouseDownBackColor.IsEmpty ? FlatAppearance.MouseDownBackColor
-                : Enabled && hover && !FlatAppearance.MouseOverBackColor.IsEmpty ? FlatAppearance.MouseOverBackColor : BackColor;
+            Color fill = !Enabled ? Color.FromArgb(60, 60, 60) // inactive: grey with UI.Muted text (5:1), whatever the normal colour
+                : down && !FlatAppearance.MouseDownBackColor.IsEmpty ? FlatAppearance.MouseDownBackColor
+                : hover && !FlatAppearance.MouseOverBackColor.IsEmpty ? FlatAppearance.MouseOverBackColor : BackColor;
             using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R)) using (var b = new SolidBrush(fill)) g.FillPath(b, p);
             TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? ForeColor : UI.Muted,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
@@ -1186,10 +1191,10 @@ namespace TempCleaner
             using (var path = Pill(r))
             {
                 if (on) using (var b = new SolidBrush(Enabled ? UI.Soft : Color.FromArgb(60, 74, 84))) g.FillPath(b, path);
-                else using (var p = new Pen(Enabled ? Color.FromArgb(150, 150, 150) : Color.FromArgb(80, 80, 80), 1.3f)) g.DrawPath(p, path);
+                else using (var p = new Pen(Enabled ? Color.FromArgb(150, 150, 150) : Color.FromArgb(120, 120, 120), 1.3f)) g.DrawPath(p, path);
             }
             int d = Height - 10, x = on ? Width - d - 6 : 5;
-            using (var k = new SolidBrush(on ? UI.Text : (Enabled ? Color.FromArgb(200, 200, 200) : Color.FromArgb(90, 90, 90))))
+            using (var k = new SolidBrush(on ? UI.Text : (Enabled ? Color.FromArgb(200, 200, 200) : UI.Dim)))
                 g.FillEllipse(k, x, 4, d, d);
         }
 
@@ -1296,7 +1301,7 @@ namespace TempCleaner
                 var cell = new Rectangle((int)(i * w) + 3, 3, (int)w - 6, Height - 7);
                 if (i == sel)
                     using (var p = RoundRect(cell, UI.R)) using (var b = new SolidBrush(Enabled ? UI.Sel : Color.FromArgb(62, 62, 62))) g.FillPath(b, p);
-                Color tc = i == sel ? (Enabled ? Color.White : UI.Muted) : (Enabled ? UI.Muted : Color.FromArgb(100, 100, 100));
+                Color tc = i == sel ? (Enabled ? Color.White : UI.Muted) : (Enabled ? UI.Muted : UI.Dim);
                 TextRenderer.DrawText(g, items[i], Font, cell, tc, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
         }
@@ -1424,7 +1429,17 @@ namespace TempCleaner
             var schedOn = ToggleRow(when, "s_schedule_on", s.ScheduleOn, Head + Row);
             var schedGroup = new List<Control>();
             var sched = PeriodRow(when, "s_schedule", s.ScheduleMinutes, 10, Head + 2 * Row, schedGroup);
-            Action syncSched = () => { foreach (var c in schedGroup) c.Enabled = schedOn.Checked; };
+            Action syncSched = () =>
+            {
+                bool on = schedOn.Checked;
+                foreach (var c in schedGroup)
+                {
+                    if (c is Label) c.ForeColor = on ? UI.Muted : UI.Dim;
+                    else if (c is TextBox) { var tb = (TextBox)c; tb.ReadOnly = !on; tb.TabStop = on; tb.ForeColor = on ? UI.Text : UI.Dim; }
+                    else if (c is RoundPanel) c.Cursor = on ? Cursors.IBeam : Cursors.Default; // a disabled parent would grey the number out
+                    else c.Enabled = on;
+                }
+            };
             schedOn.Changed += syncSched; syncSched();
 
             bool[] whatVal = { s.TTemp, s.TWinTemp, s.TBrowser, s.TDumps, s.TInet, s.TWer, s.TBin };
@@ -1804,7 +1819,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.12";
+        public const string Version = "1.0.13";
 
         [STAThread]
         static void Main(string[] args)

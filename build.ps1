@@ -3,8 +3,14 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $fw = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"
-$csc = Get-ChildItem 'C:\Program Files*\Microsoft Visual Studio\*\*\MSBuild\Current\Bin\Roslyn\csc.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-if (-not $csc) { throw 'Roslyn csc.exe not found: install "Visual Studio Build Tools" (C# compiler).' }
+# Find the compiler with Microsoft's vswhere from its fixed install path, then check its Microsoft signature
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+if (-not (Test-Path $vswhere)) { throw 'vswhere.exe not found: install "Build Tools for Visual Studio" with the C# compiler.' }
+$vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.Roslyn.Compiler -property installationPath
+$csc = Join-Path $vs 'MSBuild\Current\Bin\Roslyn\csc.exe'
+if (-not $vs -or -not (Test-Path $csc)) { throw 'Roslyn csc.exe not found: install "Build Tools for Visual Studio" with the C# compiler.' }
+$sig = Get-AuthenticodeSignature $csc
+if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "csc.exe is not signed by Microsoft: $csc" }
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
 $refs = 'System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll' | ForEach-Object { "/reference:$fw\$_" }
 & $csc /nologo /target:winexe /optimize+ /langversion:latest /out:"$root\dist\TempCleaner.exe" `

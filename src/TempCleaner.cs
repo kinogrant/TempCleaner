@@ -231,6 +231,7 @@ namespace TempCleaner
         public string Key;
         public List<string> Paths = new List<string>();
         public string[] Keep = new string[0];
+        public bool Shared;   // folder used by all users: delete only files owned by the current user
         public Func<Settings, bool> On;
     }
 
@@ -274,11 +275,11 @@ namespace TempCleaner
             {
                 // "claude" = temp folder of Claude Code sessions; kept to avoid breaking running tools
                 new Target { Key = "t_temp", Paths = { Path.GetTempPath() }, Keep = new[] { "claude" }, On = s => s.TTemp },
-                new Target { Key = "t_wintemp", Paths = { Path.Combine(win, "Temp") }, On = s => s.TWinTemp },
+                new Target { Key = "t_wintemp", Paths = { Path.Combine(win, "Temp") }, Shared = true, On = s => s.TWinTemp },
                 browser,
                 new Target { Key = "t_dumps", Paths = { Path.Combine(la, "CrashDumps") }, On = s => s.TDumps },
                 new Target { Key = "t_inet", Paths = { Path.Combine(la, @"Microsoft\Windows\INetCache") }, On = s => s.TInet },
-                new Target { Key = "t_wer", Paths = { Path.Combine(pd, @"Microsoft\Windows\WER\ReportArchive") }, On = s => s.TWer },
+                new Target { Key = "t_wer", Paths = { Path.Combine(pd, @"Microsoft\Windows\WER\ReportArchive") }, Shared = true, On = s => s.TWer },
             };
             // GPU shader caches (NVIDIA DXCache, D3DSCache) are deliberately NOT cleaned: games would recompile shaders.
         }
@@ -327,7 +328,7 @@ namespace TempCleaner
                 if (!t.On(s)) continue;
                 long sum = 0;
                 foreach (string p in t.Paths)
-                    foreach (var f in Files(p, t.Keep, cut)) { try { sum += f.Length; } catch { } }
+                    foreach (var f in Files(p, t.Keep, cut)) { try { if (!t.Shared || OwnedByMe(f.FullName)) sum += f.Length; } catch { } } // count only what Clean() may delete
                 r.Add(new KeyValuePair<string, long>(t.Key, sum));
             }
             if (s.TBin) r.Add(new KeyValuePair<string, long>("t_bin", RecycleBinBytes()));
@@ -349,6 +350,7 @@ namespace TempCleaner
                         {
                             try
                             {
+                                if (!SafeToDelete(f, p, t.Shared)) continue;
                                 long len = f.Length;
                                 if ((f.Attributes & FileAttributes.ReadOnly) != 0) f.Attributes = FileAttributes.Normal;
                                 f.Delete();
@@ -369,6 +371,27 @@ namespace TempCleaner
                 Log(why + " | " + res.Files + " files | " + Math.Round(res.Bytes / 1048576.0) + " MB");
                 return res;
             }
+        }
+
+        static readonly System.Security.Principal.SecurityIdentifier Me = System.Security.Principal.WindowsIdentity.GetCurrent().User;
+
+        // Re-checked right before deleting: the file is still under root, no folder on the way was swapped
+        // for a junction/symlink, and in shared folders the file belongs to the current user.
+        static bool SafeToDelete(FileInfo f, string root, bool shared)
+        {
+            string full = Path.GetFullPath(f.FullName), r = Path.GetFullPath(root).TrimEnd('\\') + "\\";
+            if (!full.StartsWith(r, StringComparison.OrdinalIgnoreCase)) return false;
+            f.Refresh();
+            if (!f.Exists || (f.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+            for (var d = f.Directory; d != null && d.FullName.Length >= r.Length - 1; d = d.Parent)
+                if ((d.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+            return !shared || OwnedByMe(full);
+        }
+
+        static bool OwnedByMe(string path)
+        {
+            var owner = File.GetAccessControl(path).GetOwner(typeof(System.Security.Principal.SecurityIdentifier));
+            return owner != null && owner.Equals(Me);
         }
 
         // Removes empty subfolders; the root folder itself always stays

@@ -9,13 +9,12 @@
 
 <p align="center">
   <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Завантажити TempCleaner.exe</b></a> ·
-  <a href="README.md">English</a> ·
-  <a href="README.ru.md">Русский</a>
+  <a href="README.md">Русский · English</a>
 </p>
 
 <p align="center">
-  <img src="docs/taskbar.png" alt="Віджет TempCleaner на панелі завдань Windows 11"><br><br>
-  <img src="docs/panel.png" width="330" alt="Панель TempCleaner">
+  <img src="docs/uk/taskbar.png" alt="Віджет TempCleaner на панелі завдань Windows 11"><br><br>
+  <img src="docs/uk/panel.png" width="330" alt="Панель TempCleaner">
 </p>
 
 ## Навіщо
@@ -40,7 +39,7 @@
 - **Без прав адміністратора, без телеметрії та реклами.** Встановлюється для поточного користувача, видаляється через «Параметри → Програми».
 
 <p align="center">
-  <img src="docs/settings.png" width="640" alt="Налаштування TempCleaner">
+  <img src="docs/uk/settings.png" width="640" alt="Налаштування TempCleaner">
 </p>
 
 ## Встановлення

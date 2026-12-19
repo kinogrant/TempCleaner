@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 1.0.2 — 2026-12-19
+
+- Hard protection list checked on every delete: GPU shader caches (NVIDIA, AMD, Intel, DirectX), Steam shader cache, game folders, saves, Documents, Desktop and Downloads are never deleted — even if a future cleanup target overlaps them
+
 ## 1.0.1 — 2026-12-19
 
 - Safer cleanup of shared Windows folders: paths are re-checked right before deleting, only your own files are removed from `C:\Windows\Temp` and error reports

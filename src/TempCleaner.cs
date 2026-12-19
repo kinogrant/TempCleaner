@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 
 namespace TempCleaner
 {
@@ -93,6 +93,7 @@ namespace TempCleaner
             ["chg_4"] = new[] { "Updates from GitHub in one click", "Обновления с GitHub в один клик", "Оновлення з GitHub в один клік" },
             ["chg_5"] = new[] { "Safer cleanup of shared Windows folders", "Безопаснее очистка общих папок Windows", "Безпечніше очищення спільних папок Windows" },
             ["chg_6"] = new[] { "Update downloads are checked with SHA-256", "Скачанные обновления сверяются по SHA-256", "Завантажені оновлення звіряються за SHA-256" },
+            ["chg_8"] = new[] { "Shader caches, games and saves are never deleted", "Кэш шейдеров, игры и сохранения никогда не удаляются", "Кеш шейдерів, ігри та збереження ніколи не видаляються" },
             ["chg_7"] = new[] { "Unified button style in Settings", "Единый стиль кнопок в настройках", "Єдиний стиль кнопок у налаштуваннях" },
             ["s_check"] = new[] { "Monitoring", "Проверка", "Перевірка" },
             ["s_check_every"] = new[] { "Check for junk every", "Проверять мусор каждые", "Перевіряти сміття кожні" },
@@ -331,7 +332,7 @@ namespace TempCleaner
                 if (!t.On(s)) continue;
                 long sum = 0;
                 foreach (string p in t.Paths)
-                    foreach (var f in Files(p, t.Keep, cut)) { try { if (!t.Shared || OwnedByMe(f.FullName)) sum += f.Length; } catch { } } // count only what Clean() may delete
+                    foreach (var f in Files(p, t.Keep, cut)) { try { if (!IsProtected(f.FullName) && (!t.Shared || OwnedByMe(f.FullName))) sum += f.Length; } catch { } } // count only what Clean() may delete
                 r.Add(new KeyValuePair<string, long>(t.Key, sum));
             }
             if (s.TBin) r.Add(new KeyValuePair<string, long>("t_bin", RecycleBinBytes()));
@@ -380,10 +381,28 @@ namespace TempCleaner
 
         // Re-checked right before deleting: the file is still under root, no folder on the way was swapped
         // for a junction/symlink, and in shared folders the file belongs to the current user.
+        // Hard deny-list, checked on every delete whatever the targets say: shader caches, games, saves.
+        // A future bug in Targets() must never be able to wipe these.
+        static readonly string[] Never =
+        {
+            @"\NVIDIA\DXCache\", @"\NVIDIA\GLCache\", @"\NVIDIA Corporation\", @"\D3DSCache\", @"\AMD\DxCache\", @"\AMD\DxcCache\",
+            @"\AMD\VkCache\", @"\AMD\GLCache\", @"\Intel\ShaderCache\", @"\steamapps\", @"\Steam\", @"\Epic Games\", @"\GOG Galaxy\",
+            @"\Saved Games\", @"\My Games\", @"\SaveGames\", @"\Documents\", @"\Desktop\", @"\Downloads\", @"\OneDrive\",
+        };
+
+        public static bool IsProtected(string fullPath)
+        {
+            string p = fullPath.Replace('/', '\\') + "\\";
+            return Never.Any(n => p.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0)
+                || p.IndexOf(@"\ShaderCache", StringComparison.OrdinalIgnoreCase) >= 0
+                || p.IndexOf(@"\shadercache\", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         static bool SafeToDelete(FileInfo f, string root, bool shared)
         {
             string full = Path.GetFullPath(f.FullName), r = Path.GetFullPath(root).TrimEnd('\\') + "\\";
             if (!full.StartsWith(r, StringComparison.OrdinalIgnoreCase)) return false;
+            if (IsProtected(full)) return false;
             f.Refresh();
             if (!f.Exists || (f.Attributes & FileAttributes.ReparsePoint) != 0) return false;
             for (var d = f.Directory; d != null && d.FullName.Length >= r.Length - 1; d = d.Parent)
@@ -1163,7 +1182,7 @@ namespace TempCleaner
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
             UI.Round(updBtn, 6);
-            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_5") + " · " + L.S("chg_6") + " · " + L.S("chg_7"),
+            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_8") + " · " + L.S("chg_5") + " · " + L.S("chg_6"),
                 In, Head + 64, ColW - 2 * In, 68, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
@@ -1377,7 +1396,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.1";
+        public const string Version = "1.0.2";
 
         [STAThread]
         static void Main(string[] args)

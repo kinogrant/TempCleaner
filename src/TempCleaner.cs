@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
 
 namespace TempCleaner
 {
@@ -93,6 +93,25 @@ namespace TempCleaner
             ["chg_4"] = new[] { "Updates from GitHub in one click", "Обновления с GitHub в один клик", "Оновлення з GitHub в один клік" },
             ["chg_5"] = new[] { "Safer cleanup of shared Windows folders", "Безопаснее очистка общих папок Windows", "Безпечніше очищення спільних папок Windows" },
             ["chg_6"] = new[] { "Update downloads are checked with SHA-256", "Скачанные обновления сверяются по SHA-256", "Завантажені оновлення звіряються за SHA-256" },
+            ["s_cs2"] = new[] { "Counter-Strike 2", "Counter-Strike 2", "Counter-Strike 2" },
+            ["cs2_hint"] = new[] { "Freezes after a CS2 update? Reset the shader cache. It is shared by all games — each rebuilds its shaders once.", "Фризы после обновления CS2? Сбросьте кэш шейдеров. Он общий для всех игр — каждая один раз соберёт шейдеры заново.", "Фризи після оновлення CS2? Скиньте кеш шейдерів. Він спільний для всіх ігор — кожна один раз збере шейдери заново." },
+            ["cs2_remind"] = new[] { "Remind me after each CS2 update", "Напоминать после обновления CS2", "Нагадувати після оновлення CS2" },
+            ["upd_short"] = new[] { "Update {0} — click", "Обновление {0} — нажмите", "Оновлення {0} — натисніть" },
+            ["cs2_short"] = new[] { "CS2 updated — reset shaders", "CS2 обновилась — сбросьте шейдеры", "CS2 оновилася — скиньте шейдери" },
+            ["cs2_remind_short"] = new[] { "Remind after updates", "Напоминать", "Нагадувати" },
+            ["cs2_reset"] = new[] { "Reset shader cache", "Сбросить кэш шейдеров", "Скинути кеш шейдерів" },
+            ["cs2_updated"] = new[] { "CS2 updated — reset shader cache", "CS2 обновилась — сбросить кэш шейдеров", "CS2 оновилася — скинути кеш шейдерів" },
+            ["cs2_running"] = new[] { "Close Counter-Strike 2 first, then reset the cache.", "Сначала закройте Counter-Strike 2, потом сбросьте кэш.", "Спочатку закрийте Counter-Strike 2, потім скиньте кеш." },
+            ["cs2_confirm"] = new[] { "Reset the GPU shader cache (NVIDIA/AMD)?\n\nThe cache is shared by all games: on the next start each game will spend some time rebuilding shaders (heavy games — up to 10–20 minutes).", "Сбросить кэш шейдеров видеокарты (NVIDIA/AMD)?\n\nКэш общий для всех игр: при следующем запуске каждая игра потратит время на сборку шейдеров (тяжёлые игры — до 10–20 минут).", "Скинути кеш шейдерів відеокарти (NVIDIA/AMD)?\n\nКеш спільний для всіх ігор: під час наступного запуску кожна гра витратить час на збирання шейдерів (важкі ігри — до 10–20 хвилин)." },
+            ["cs2_done"] = new[] { "Shader cache reset: {0} files, {1}. Start CS2 — the first match may load a bit longer.", "Кэш шейдеров сброшен: файлов {0}, {1}. Запустите CS2 — первый матч может загружаться чуть дольше.", "Кеш шейдерів скинуто: файлів {0}, {1}. Запустіть CS2 — перший матч може завантажуватися трохи довше." },
+            ["s_apps"] = new[] { "Apps", "Приложения", "Застосунки" },
+            ["app_discord"] = new[] { "Discord: hardware acceleration — draws with the video card, does not load the CPU. Old settings are kept in settings.json.bak.", "Discord: аппаратное ускорение — рисует видеокартой, не грузит процессор. Прежние настройки — в settings.json.bak.", "Discord: апаратне прискорення — малює відеокартою, не вантажить процесор. Попередні налаштування — у settings.json.bak." },
+            ["app_fix"] = new[] { "Optimize Discord", "Оптимизировать Discord", "Оптимізувати Discord" },
+            ["app_done"] = new[] { "Discord is optimized", "Discord оптимизирован", "Discord оптимізовано" },
+            ["app_close_discord"] = new[] { "Close Discord first (also in the tray), then click again.", "Сначала закройте Discord (и в трее), потом нажмите снова.", "Спочатку закрийте Discord (і в треї), потім натисніть знову." },
+            ["app_fail"] = new[] { "Could not change Discord settings.", "Не удалось изменить настройки Discord.", "Не вдалося змінити налаштування Discord." },
+            ["chg_10"] = new[] { "Apps: optimize Discord in one click", "Приложения: оптимизация Discord в один клик", "Застосунки: оптимізація Discord в один клік" },
+            ["chg_9"] = new[] { "CS2: one-click shader cache reset and a reminder after game updates", "CS2: сброс кэша шейдеров в один клик и напоминание после обновлений игры", "CS2: скидання кешу шейдерів в один клік і нагадування після оновлень гри" },
             ["chg_8"] = new[] { "Shader caches, games and saves are never deleted", "Кэш шейдеров, игры и сохранения никогда не удаляются", "Кеш шейдерів, ігри та збереження ніколи не видаляються" },
             ["chg_7"] = new[] { "Unified button style in Settings", "Единый стиль кнопок в настройках", "Єдиний стиль кнопок у налаштуваннях" },
             ["s_check"] = new[] { "Monitoring", "Проверка", "Перевірка" },
@@ -185,6 +204,9 @@ namespace TempCleaner
         public bool TTemp = true, TWinTemp = true, TBrowser = true, TDumps = true, TInet = true, TWer = true, TBin = false;
         public bool TaskbarWidget = true, Popup = true, Notify = true, Autostart = true;
         public bool CheckUpdates = true;          // once a day: asks github.com for the latest release, sends nothing else
+        public bool Cs2Remind = true;             // suggest a shader cache reset after each CS2 update
+        public string Cs2Build = "";              // last CS2 build id we have seen
+        public bool Cs2Pending = false;           // CS2 was updated and the cache was not reset yet
         public DateTime LastClean = DateTime.MinValue;
 
         public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TempCleaner");
@@ -456,6 +478,120 @@ namespace TempCleaner
         }
     }
 
+    // ---------------- Counter-Strike 2: shader cache reset after game updates ----------------
+    static class Cs2
+    {
+        // Steam library that has CS2 (appid 730) and its current build id, or null when CS2 is not installed
+        public static string BuildId()
+        {
+            try
+            {
+                string steam;
+                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")) steam = k == null ? null : k.GetValue("SteamPath") as string;
+                if (steam == null) return null;
+                var libs = new List<string> { steam.Replace('/', '\\') };
+                string vdf = Path.Combine(libs[0], @"steamapps\libraryfolders.vdf");
+                if (File.Exists(vdf))
+                    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s+\"([^\"]+)\""))
+                        libs.Add(m.Groups[1].Value.Replace(@"\\", @"\"));
+                foreach (string lib in libs)
+                {
+                    string acf = Path.Combine(lib, @"steamapps\appmanifest_730.acf");
+                    if (!File.Exists(acf)) continue;
+                    var b = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(acf), "\"buildid\"\\s+\"(\\d+)\"");
+                    return b.Success ? b.Groups[1].Value : "0";
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        public static bool Running { get { return Process.GetProcessesByName("cs2").Length > 0; } }
+
+        // GPU driver shader caches (NVIDIA and AMD). Shared by ALL games: every game rebuilds its shaders once afterwards.
+        static IEnumerable<string> CacheDirs()
+        {
+            string la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string low = Path.Combine(Path.GetDirectoryName(la), "LocalLow");
+            return new[]
+            {
+                Path.Combine(low, @"NVIDIA\PerDriverVersion\DXCache"), Path.Combine(la, @"NVIDIA\DXCache"),
+                Path.Combine(la, @"AMD\DxCache"), Path.Combine(la, @"AMD\DxcCache"),
+            };
+        }
+
+        // Explicit user action only (button + confirmation); never part of automatic cleanup
+        public static CleanResult ResetShaderCache()
+        {
+            var res = new CleanResult();
+            foreach (string dir in CacheDirs())
+            {
+                if (!Directory.Exists(dir) || (File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0) continue;
+                foreach (string f in Directory.EnumerateFiles(dir, "*", SearchOption.TopDirectoryOnly))
+                {
+                    try
+                    {
+                        var fi = new FileInfo(f);
+                        if ((fi.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                        long len = fi.Length; fi.Delete(); res.Files++; res.Bytes += len;
+                    }
+                    catch { /* in use: skipped */ }
+                }
+            }
+            Cleaner.Log("cs2-shaders | " + res.Files + " files | " + Math.Round(res.Bytes / 1048576.0) + " MB");
+            return res;
+        }
+
+        // Shared flow for the panel link and the Settings button
+        public static void ResetWithConfirm(IWin32Window owner, Settings s)
+        {
+            if (Running) { MessageBox.Show(owner, L.S("cs2_running"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (MessageBox.Show(owner, L.S("cs2_confirm"), "TempCleaner", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            var r = ResetShaderCache();
+            s.Cs2Build = BuildId() ?? s.Cs2Build; s.Cs2Pending = false;
+            try { s.Save(); } catch { }
+            MessageBox.Show(owner, L.S("cs2_done", r.Files, L.Size(r.Bytes)), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    // ---------------- app tweaks: Discord ----------------
+    static class Apps
+    {
+        // Discord, Discord PTB, Discord Canary keep their desktop settings in %APPDATA%\<name>\settings.json
+        public static List<string> DiscordSettingsFiles()
+        {
+            string ra = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return new[] { "discord", "discordptb", "discordcanary" }.Select(n => Path.Combine(ra, n, "settings.json")).Where(File.Exists).ToList();
+        }
+
+        static readonly System.Text.RegularExpressions.Regex HwAccel = new System.Text.RegularExpressions.Regex("\"enableHardwareAcceleration\"\\s*:\\s*(true|false)");
+
+        // true = all found Discord installs already draw with the GPU
+        public static bool DiscordOptimized()
+        {
+            return DiscordSettingsFiles().All(f => { var m = HwAccel.Match(File.ReadAllText(f)); return !m.Success || m.Groups[1].Value == "true"; });
+        }
+
+        public static bool DiscordRunning { get { return new[] { "Discord", "DiscordPTB", "DiscordCanary" }.Any(n => Process.GetProcessesByName(n).Length > 0); } }
+
+        // Hardware acceleration on: Discord renders with the video card instead of loading the CPU (matters on gaming PCs)
+        public static int OptimizeDiscord()
+        {
+            int changed = 0;
+            foreach (string f in DiscordSettingsFiles())
+            {
+                string t = File.ReadAllText(f);
+                var m = HwAccel.Match(t);
+                if (!m.Success || m.Groups[1].Value == "true") continue;
+                File.Copy(f, f + ".bak", true);                       // the user's original settings stay next to it
+                File.WriteAllText(f, HwAccel.Replace(t, "\"enableHardwareAcceleration\": true", 1), new System.Text.UTF8Encoding(false));
+                changed++;
+            }
+            if (changed > 0) Cleaner.Log("discord-hwaccel | " + changed + " files");
+            return changed;
+        }
+    }
+
     // ---------------- updates from GitHub Releases ----------------
     class UpdateInfo { public string Version, Url, ShaUrl; }
 
@@ -684,7 +820,7 @@ namespace TempCleaner
     class Panel : Form
     {
         readonly TrayApp app;
-        readonly Label big, sub, dot, state, disk, last, note, ver;
+        readonly Label big, sub, dot, state, disk, last, note, ver, cs2;
         readonly IconPill gear;
 
         public void SetUpdate(UpdateInfo u, bool blinkOn)
@@ -721,6 +857,9 @@ namespace TempCleaner
             Controls.Add(card);
             note = UI.Label(this, "", 20, 0, W - 40, 18, UI.F(8.5f), UI.Muted);
             disk = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), UI.Muted);
+            cs2 = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), Color.FromArgb(150, 188, 210));
+            cs2.Cursor = Cursors.Hand; cs2.Visible = false;
+            cs2.Click += (o, e) => app.ResetCs2Cache();
             btn = UI.Button(this, L.S("clean"), 16, 0, W - 32, 38, true);
             btn.Click += async (o, e) =>
             {
@@ -770,7 +909,10 @@ namespace TempCleaner
                 disk.ForeColor = free < 20 ? Color.FromArgb(232, 72, 85) : UI.Muted;
             }
             catch { disk.Text = ""; }
-            disk.Top = top; btn.Top = top + 28; last.Top = btn.Bottom + 6;
+            disk.Top = top; top += 24;
+            cs2.Visible = app.S.Cs2Pending;   // "CS2 updated — reset shader cache"
+            if (cs2.Visible) { cs2.Text = "● " + L.S("cs2_updated"); cs2.Top = top; top += 22; }
+            btn.Top = top + 4; last.Top = btn.Bottom + 6;
             last.Text = Cleaner.LastLine();
             ver.Top = last.Top;
             Height = last.Bottom + 12;
@@ -874,9 +1016,23 @@ namespace TempCleaner
         public void SetData(long total)
         {
             status = Level.Of(total); line1 = L.Size(total); line2 = Level.Text(total);
-            Invalidate();
+            FitWidth(); Invalidate();
         }
         public void SetUpdate(bool dotOn) { if (updDot != dotOn) { updDot = dotOn; Invalidate(); } }
+
+        // Replaces the status line ("All good") with news the user must see: an app update or "CS2 updated"
+        string notice;
+        public void SetNotice(string text) { if (notice != text) { notice = text; FitWidth(); Invalidate(); } }
+
+        // Width follows the text, so long notices are not cut; Place() keeps the right edge next to the tray
+        void FitWidth()
+        {
+            using (var f1 = UI.F(9, FontStyle.Bold)) using (var f2 = UI.F(7.5f))
+            {
+                int w = Math.Max(TextRenderer.MeasureText(line1, f1).Width, TextRenderer.MeasureText(notice ?? line2, f2).Width);
+                Width = Math.Max(110, 36 + w);
+            }
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -888,7 +1044,8 @@ namespace TempCleaner
             using (var f1 = UI.F(9, FontStyle.Bold)) using (var f2 = UI.F(7.5f)) using (var b2 = new SolidBrush(Color.FromArgb(210, 210, 210)))
             {
                 g.DrawString(line1, f1, Brushes.White, 30, 3);
-                g.DrawString(line2, f2, b2, 30, 21);
+                if (notice != null) using (var nb = new SolidBrush(UI.Accent)) g.DrawString(notice, f2, nb, 30, 21);
+                else g.DrawString(line2, f2, b2, 30, 21);
             }
         }
     }
@@ -1182,7 +1339,7 @@ namespace TempCleaner
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
             UI.Round(updBtn, 6);
-            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_8") + " · " + L.S("chg_5") + " · " + L.S("chg_6"),
+            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_9") + " · " + L.S("chg_10") + " · " + L.S("chg_8"),
                 In, Head + 64, ColW - 2 * In, 68, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
@@ -1202,8 +1359,45 @@ namespace TempCleaner
                 else { found = u; updStatus.Text = L.S("upd_avail", u.Version); updStatus.ForeColor = UI.Text; updBtn.Text = L.S("upd_install", u.Version); }
             };
 
+            // Optional row: Counter-Strike 2 (when Steam has CS2) and Apps (when Discord is installed), side by side
+            int nextY = about.Bottom + Gap, extraH = Head + 88;
+            Toggle cCs2 = null;
+            bool hasCs2 = Cs2.BuildId() != null, hasDiscord = Apps.DiscordSettingsFiles().Count > 0;
+            Func<Control, string, int, Button> smallBtn = (parent, text, y) =>
+            {
+                var b = UI.Button(parent, text, ColW - In - 170, y, 170, 30, false);
+                b.Font = UI.F(9); b.BackColor = Field; b.ForeColor = UI.Text;
+                b.FlatAppearance.MouseOverBackColor = UI.Sel; b.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
+                UI.Round(b, 6); return b;
+            };
+            if (hasCs2)
+            {
+                var cs = Card(x1, nextY, extraH, "s_cs2");
+                UI.Label(cs, L.S("cs2_hint"), In, Head - 4, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+                cCs2 = new Toggle { Checked = s.Cs2Remind };
+                cCs2.Location = new Point(In, Head + 54); cs.Controls.Add(cCs2);
+                UI.Label(cs, L.S("cs2_remind_short"), In + 50, Head + 52, 120, 26, UI.F(9), UI.Text);
+                var rb = smallBtn(cs, L.S("cs2_reset"), Head + 50);
+                rb.Click += (o, e) => Cs2.ResetWithConfirm(this, s);
+            }
+            if (hasDiscord)
+            {
+                var ap = Card(hasCs2 ? x2 : x1, nextY, extraH, "s_apps");
+                UI.Label(ap, L.S("app_discord"), In, Head - 4, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+                bool dOk = Apps.DiscordOptimized();
+                var db = smallBtn(ap, L.S(dOk ? "app_done" : "app_fix"), Head + 50);
+                if (dOk) { db.Enabled = false; db.ForeColor = UI.Muted; }
+                db.Click += (o, e) =>
+                {
+                    if (Apps.DiscordRunning) { MessageBox.Show(this, L.S("app_close_discord"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                    try { Apps.OptimizeDiscord(); db.Text = L.S("app_done"); db.Enabled = false; db.ForeColor = UI.Muted; }
+                    catch { MessageBox.Show(this, L.S("app_fail"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                };
+            }
+            if (hasCs2 || hasDiscord) nextY += extraH + Gap;
+
             // footer
-            int bottom = about.Bottom + Gap + 4;
+            int bottom = nextY + 4;
             var ok = UI.Button(this, L.S(setup ? "install" : "save"), width - Pad - 180, bottom, 180, 40, true);
             var cancel = UI.Button(this, L.S("cancel"), width - Pad - 180 - 12 - 140, bottom, 140, 40, false);
             ClientSize = new Size(width, bottom + 40 + Pad);
@@ -1217,6 +1411,7 @@ namespace TempCleaner
                 s.TInet = whatT[4].Checked; s.TWer = whatT[5].Checked; s.TBin = whatT[6].Checked;
                 s.TaskbarWidget = cBar.Checked; s.Popup = cPop.Checked; s.Notify = cNot.Checked; s.Autostart = cAuto.Checked;
                 s.CheckUpdates = cUpd.Checked;
+                if (cCs2 != null) s.Cs2Remind = cCs2.Checked;
                 if (setup) Setup.Install(s); else { s.Save(); if (Setup.IsInstalled) Setup.ApplyAutostart(s); }
                 Done = true; Close();
             };
@@ -1261,6 +1456,37 @@ namespace TempCleaner
         readonly System.Windows.Forms.Timer blink = new System.Windows.Forms.Timer { Interval = 700 };
         bool blinkOn;
 
+        // What the taskbar widget shows instead of "All good": app update first, then "CS2 updated"
+        void RefreshNotice()
+        {
+            if (bar == null) return;
+            bar.SetNotice(upd != null ? L.S("upd_short", upd.Version) : S.Cs2Pending ? L.S("cs2_short") : null);
+        }
+
+        // CS2 build changed in Steam -> remember it and offer a shader cache reset (never resets by itself)
+        void CheckCs2()
+        {
+            string b = Cs2.BuildId();
+            if (b == null || b == S.Cs2Build) return;
+            bool first = S.Cs2Build.Length == 0;
+            S.Cs2Build = b;
+            if (!first && S.Cs2Remind)
+            {
+                S.Cs2Pending = true;
+                if (S.Notify) icon.ShowBalloonTip(5000, "TempCleaner", L.S("cs2_updated"), ToolTipIcon.Info);
+            }
+            try { S.Save(); } catch { }
+            if (panel.Visible) panel.Render(rep);
+            RefreshNotice();
+        }
+
+        public void ResetCs2Cache()
+        {
+            panel.Hide();
+            Cs2.ResetWithConfirm(null, S);
+            Recount();
+        }
+
         // Once a day; a found release makes the panel footer and the widget dot blink
         void CheckUpdate()
         {
@@ -1269,7 +1495,7 @@ namespace TempCleaner
             Task.Run(() => Updater.Latest()).ContinueWith(t => panel.BeginInvoke((Action)(() =>
             {
                 if (t.Result == null || !Updater.IsNewer(t.Result.Version)) return;
-                upd = t.Result; blink.Start();
+                upd = t.Result; blink.Start(); RefreshNotice();
                 if (S.Notify) icon.ShowBalloonTip(5000, "TempCleaner", L.S("upd_avail", upd.Version), ToolTipIcon.Info);
             })));
         }
@@ -1294,7 +1520,8 @@ namespace TempCleaner
             ApplyWidget();
             SystemEvents.SessionEnding += (o, e) => { if (S.OnShutdown) Cleaner.Clean(S, "shutdown"); icon.Visible = false; };
             timer.Interval = S.CheckMinutes * 60000;
-            timer.Tick += (o, e) => { CheckSchedule(); Recount(); PromoteTrayIcon(); CheckUpdate(); };
+            timer.Tick += (o, e) => { CheckSchedule(); Recount(); PromoteTrayIcon(); CheckUpdate(); CheckCs2(); };
+            CheckCs2();
             timer.Start();
             blink.Tick += (o, e) => { blinkOn = !blinkOn; panel.SetUpdate(upd, blinkOn); if (bar != null) bar.SetUpdate(upd != null && blinkOn); };
             var first = new System.Windows.Forms.Timer { Interval = 20000 }; // first update check shortly after start, not during boot
@@ -1367,6 +1594,7 @@ namespace TempCleaner
                 string tip = L.S("tip", L.Size(total), Level.Text(total).ToLower());
                 icon.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
                 if (bar != null) bar.SetData(total);
+                RefreshNotice();
                 if (panel.Visible) panel.Render(rep);
                 if (thenShow) { panel.Render(rep); panel.ShowNearClock(); }
             })));
@@ -1396,7 +1624,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.2";
+        public const string Version = "1.0.3";
 
         [STAThread]
         static void Main(string[] args)

@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 1.0.4 — 2026-12-19
+
+- Stays out of the way of games: no recounts, scheduled cleanups or checks while a full-screen game runs (resumes after it)
+- Runs at below-normal priority; scans and cleanups use Windows background mode (lowest CPU and disk I/O priority)
+- Measured: ~55 MB RAM, 0% CPU when idle, ~0.4 s of CPU per recount
+
 ## 1.0.3 — 2026-12-19
 
 - Counter-Strike 2 card (shown when Steam has CS2): one-click GPU shader cache reset (NVIDIA/AMD) and a reminder after each CS2 update — never runs by itself, asks first

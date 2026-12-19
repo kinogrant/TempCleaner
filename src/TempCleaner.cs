@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyVersion("1.0.4.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.4.0")]
 
 namespace TempCleaner
 {
@@ -110,6 +110,7 @@ namespace TempCleaner
             ["app_done"] = new[] { "Discord is optimized", "Discord оптимизирован", "Discord оптимізовано" },
             ["app_close_discord"] = new[] { "Close Discord first (also in the tray), then click again.", "Сначала закройте Discord (и в трее), потом нажмите снова.", "Спочатку закрийте Discord (і в треї), потім натисніть знову." },
             ["app_fail"] = new[] { "Could not change Discord settings.", "Не удалось изменить настройки Discord.", "Не вдалося змінити налаштування Discord." },
+            ["chg_11"] = new[] { "Pauses while a full-screen game runs, works at background priority", "Не работает во время полноэкранной игры, работает с фоновым приоритетом", "Не працює під час повноекранної гри, працює з фоновим пріоритетом" },
             ["chg_10"] = new[] { "Apps: optimize Discord in one click", "Приложения: оптимизация Discord в один клик", "Застосунки: оптимізація Discord в один клік" },
             ["chg_9"] = new[] { "CS2: one-click shader cache reset and a reminder after game updates", "CS2: сброс кэша шейдеров в один клик и напоминание после обновлений игры", "CS2: скидання кешу шейдерів в один клік і нагадування після оновлень гри" },
             ["chg_8"] = new[] { "Shader caches, games and saves are never deleted", "Кэш шейдеров, игры и сохранения никогда не удаляются", "Кеш шейдерів, ігри та збереження ніколи не видаляються" },
@@ -551,6 +552,22 @@ namespace TempCleaner
             s.Cs2Build = BuildId() ?? s.Cs2Build; s.Cs2Pending = false;
             try { s.Save(); } catch { }
             MessageBox.Show(owner, L.S("cs2_done", r.Files, L.Size(r.Bytes)), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    // ---------------- staying out of the way of games ----------------
+    static class Quiet
+    {
+        [DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread();
+        [DllImport("kernel32.dll")] static extern bool SetThreadPriority(IntPtr t, int p);
+        const int BackgroundBegin = 0x00010000, BackgroundEnd = 0x00020000;
+
+        // Runs work in Windows background mode: lowest CPU and disk I/O priority, so games always go first
+        public static T Run<T>(Func<T> work)
+        {
+            bool on = SetThreadPriority(GetCurrentThread(), BackgroundBegin);
+            try { return work(); }
+            finally { if (on) SetThreadPriority(GetCurrentThread(), BackgroundEnd); }
         }
     }
 
@@ -1005,7 +1022,7 @@ namespace TempCleaner
 
         // Windows' own answer: a full-screen game (D3D), a presentation or a full-screen app is running
         [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
-        static bool FullscreenAppActive()
+        public static bool FullscreenAppActive()
         {
             int st;
             if (SHQueryUserNotificationState(out st) != 0) return false;
@@ -1339,7 +1356,7 @@ namespace TempCleaner
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
             UI.Round(updBtn, 6);
-            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_9") + " · " + L.S("chg_10") + " · " + L.S("chg_8"),
+            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_11") + " · " + L.S("chg_9") + " · " + L.S("chg_10"),
                 In, Head + 64, ColW - 2 * In, 68, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
@@ -1520,7 +1537,11 @@ namespace TempCleaner
             ApplyWidget();
             SystemEvents.SessionEnding += (o, e) => { if (S.OnShutdown) Cleaner.Clean(S, "shutdown"); icon.Visible = false; };
             timer.Interval = S.CheckMinutes * 60000;
-            timer.Tick += (o, e) => { CheckSchedule(); Recount(); PromoteTrayIcon(); CheckUpdate(); CheckCs2(); };
+            timer.Tick += (o, e) =>
+            {
+                if (TaskbarWidget.FullscreenAppActive()) return; // full-screen game: do nothing until it is closed
+                CheckSchedule(); Recount(); PromoteTrayIcon(); CheckUpdate(); CheckCs2();
+            };
             CheckCs2();
             timer.Start();
             blink.Tick += (o, e) => { blinkOn = !blinkOn; panel.SetUpdate(upd, blinkOn); if (bar != null) bar.SetUpdate(upd != null && blinkOn); };
@@ -1577,14 +1598,15 @@ namespace TempCleaner
         void CheckSchedule()
         {
             if (!S.ScheduleOn || DateTime.Now - S.LastClean < TimeSpan.FromMinutes(S.ScheduleMinutes)) return;
-            Task.Run(() => Cleaner.Clean(S, "schedule")).ContinueWith(t => panel.BeginInvoke((Action)(() => { Notify(t.Result); Recount(); })));
+            if (TaskbarWidget.FullscreenAppActive()) return; // a game is running: clean on the next check after it
+            Task.Run(() => Quiet.Run(() => Cleaner.Clean(S, "schedule"))).ContinueWith(t => panel.BeginInvoke((Action)(() => { Notify(t.Result); Recount(); })));
         }
 
         public void Recount(bool thenShow = false)
         {
             if (busy) return;
             busy = true;
-            Task.Run(() => Cleaner.Report(S)).ContinueWith(t => panel.BeginInvoke((Action)(() =>
+            Task.Run(() => Quiet.Run(() => Cleaner.Report(S))).ContinueWith(t => panel.BeginInvoke((Action)(() =>
             {
                 busy = false;
                 if (t.IsFaulted) return;
@@ -1624,7 +1646,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.3";
+        public const string Version = "1.0.4";
 
         [STAThread]
         static void Main(string[] args)
@@ -1672,6 +1694,7 @@ namespace TempCleaner
             {
                 if (!fresh && !a.Contains("--preview")) return; // --preview: second copy for testing the look
                 try { foreach (var old in Directory.GetFiles(Path.Combine(Settings.Dir, "update"))) File.Delete(old); } catch { } // leftovers of a finished update
+                try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } // games always get the CPU first
                 Application.Run(new TrayApp(s, a.Contains("--show")));
             }
         }

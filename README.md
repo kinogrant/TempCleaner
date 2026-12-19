@@ -1,24 +1,27 @@
-<p align="center"><img src="assets/icon.png" width="96" alt="TempCleaner icon"></p>
+<p align="center"><img src="assets/icon.png" width="96" alt="TempCleaner — очистка временных файлов Windows"></p>
 
-<h1 align="center">TempCleaner</h1>
+<h1 align="center">TempCleaner — очистка временных файлов Windows 10/11</h1>
 
 <p align="center">
   🇬🇧 <b>English description is below</b> — <a href="#english">jump to English</a> · 🇺🇦 <a href="README.uk.md">Українська</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Скачать TempCleaner.exe</b></a> · Windows 10 и 11 · бесплатно · ~300 КБ
+  Бесплатная утилита с открытым кодом (~300 КБ), которая освобождает место на диске C:, автоматически удаляя временные файлы и кэш.
 </p>
 
----
-
-## Что это
-
-**TempCleaner** — маленькая бесплатная программа для Windows 10 и 11, которая освобождает место на диске C:. Она удаляет временные файлы и кэш, которые Windows, браузеры и программы копят сами и потом создают заново. Живёт рядом с часами, показывает объём мусора на панели задач и чистит по кнопке, при выключении ПК или по расписанию.
+- **Безопасно по умолчанию** — не трогает личные файлы, игры, сохранения, открытые и свежие файлы.
+- **Чистит сама** — при выключении ПК, по расписанию или в один клик.
+- **Всё на виду** — объём мусора на панели задач и в трее.
+- **Ничего лишнего** — без рекламы, телеметрии и прав администратора.
 
 <p align="center">
-  <img src="docs/ru/taskbar.png" alt="Виджет TempCleaner на панели задач"><br><br>
-  <img src="docs/ru/panel.png" width="340" alt="Панель TempCleaner">
+  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Скачать TempCleaner</b></a> · <a href="#smartscreen-ru">SHA-256 и SmartScreen</a> · Windows 10/11 · MIT · RU / UK / EN
+</p>
+
+<p align="center">
+  <img src="docs/ru/taskbar.png" alt="Виджет TempCleaner на панели задач Windows 11 — объём временных файлов"><br><br>
+  <img src="docs/ru/panel.png" width="340" alt="Панель TempCleaner — очистка временных файлов и кэша браузеров">
 </p>
 
 ## Кому пригодится
@@ -27,13 +30,6 @@
 - **Тем, кто не хочет вспоминать про очистку** — программа делает это сама при выключении ПК.
 - **Тем, кто боится «чистилок»** — она удаляет только временные файлы и никогда не трогает личные файлы, игры и сохранения (подробно ниже).
 - **Игрокам** — ничего не делает во время полноэкранной игры и не удаляет кэш шейдеров видеокарты, поэтому играм не нужно заново собирать шейдеры после очистки.
-
-## Что даёт
-
-- Свободное место на диске без ручной возни с «Очисткой диска».
-- Всегда видно, сколько мусора накопилось: виджет на панели задач и значок у часов.
-- Спокойствие: что удаляется и что защищено — расписано ниже, код открыт.
-- Никакой рекламы, телеметрии, аккаунтов и прав администратора.
 
 ## Как работает
 
@@ -44,8 +40,14 @@
 5. После очистки показывает уведомление с объёмом; история — в «Журнале» (ссылка в панели).
 
 <p align="center">
-  <img src="docs/ru/settings.png" width="860" alt="Окно установки и настроек TempCleaner">
+  <img src="docs/ru/settings.png" width="860" alt="Настройки автоматической очистки Windows в TempCleaner">
 </p>
+
+## Зачем, если в Windows есть «Контроль памяти»?
+
+«Контроль памяти» (Storage Sense) — встроенная функция Windows, и многим её хватает. Если хватает и вам — ставить TempCleaner не нужно.
+
+TempCleaner добавляет то, чего там нет: очистку кэша популярных браузеров (Chrome, Edge, Firefox, Яндекс и других), очистку при выключении ПК, счётчик мусора по категориям прямо на панели задач и порог «не удалять файлы моложе N часов». И всё это — в программе на ~300 КБ без прав администратора.
 
 ## Безопасность
 
@@ -80,6 +82,8 @@
 
 Без установки: `TempCleaner.exe --portable`.
 
+<a id="smartscreen-ru"></a>
+
 ### Почему SmartScreen предупреждает и как проверить файл
 
 SmartScreen предупреждает о новых программах **без цифровой подписи и без накопленной «репутации»** у Microsoft — само по себе это не значит, что в файле вирус. Подписи пока нет, поэтому проверьте файл сами:
@@ -107,6 +111,23 @@ SmartScreen предупреждает о новых программах **бе
 
 Настройки и журнал лежат в `%LOCALAPPDATA%\TempCleaner\`.
 
+## Частые вопросы
+
+**Безопасно ли удалять временные файлы Windows?**
+Обычно да: Windows и программы создают их заново. TempCleaner дополнительно пропускает свежие и открытые файлы и не трогает личные папки, игры и сохранения. Корзина по умолчанию не очищается.
+
+**Чем TempCleaner отличается от CCleaner и BleachBit?**
+Он меньше и проще: только временные файлы и кэш, автоматически и в фоне. Не чистит реестр, не показывает рекламу, не требует прав администратора. У CCleaner и BleachBit другой, более широкий набор функций.
+
+**Как автоматически очищать временные файлы в Windows 10/11?**
+Включите в TempCleaner очистку при выключении ПК (включена по умолчанию) или по расписанию. Регулярная проверка объёма сама ничего не удаляет.
+
+**Можно ли освободить место на диске, не удаляя игры и личные файлы?**
+Да. Папки игр, сохранения, Документы, Рабочий стол и Загрузки очистка не трогает никогда. Кэш шейдеров сбрасывается только отдельной кнопкой.
+
+**Почему SmartScreen предупреждает о TempCleaner?**
+У файла пока нет цифровой подписи и «репутации» у Microsoft. Скачивайте только из этого репозитория и сверяйте SHA-256 — [как проверить](#smartscreen-ru). Отключать SmartScreen не нужно.
+
 ## Сборка
 
 Нужны Windows и компилятор C# из [Build Tools for Visual Studio](https://visualstudio.microsoft.com/ru/downloads/#build-tools-for-visual-studio-2022).
@@ -120,29 +141,34 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 Проверка без удаления: `TempCleaner.exe --dry-run` пишет `dry-run.txt` рядом с exe.
 
-## Автор и лицензия
+## Отзывы, автор и лицензия
 
-Автор — **kinogrant**. Идеи, ошибки, доработки: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com) · [Issues](https://github.com/kinogrant/TempCleaner/issues). Изменения по версиям — в [CHANGELOG.md](CHANGELOG.md).
+Автор — **Валерий Судоргин**. Нашли ошибку или есть идея — [создайте issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) (можно по-русски) или напишите: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Об уязвимостях — см. [SECURITY.md](SECURITY.md). Изменения по версиям — в [CHANGELOG.md](CHANGELOG.md).
 
-[MIT](LICENSE) © 2026 kinogrant: код можно использовать, менять и распространять, сохраняя уведомление с именем автора.
+[MIT](LICENSE) © 2026 Валерий Судоргин: код можно использовать, менять и распространять, сохраняя уведомление с именем автора.
 
 ---
 
 <a id="english"></a>
 
-# 🇬🇧 English
+# 🇬🇧 TempCleaner — Free Windows 10/11 Temporary File Cleaner
 
 <p align="center">
-  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Download TempCleaner.exe</b></a> · Windows 10 and 11 · free · ~300 KB
+  A free, open-source utility (~300 KB) that frees up space on drive C: by automatically removing temporary files and caches.
 </p>
 
-## What it is
-
-**TempCleaner** is a small free app for Windows 10 and 11 that frees up space on drive C:. It removes temporary files and caches that Windows, browsers and apps pile up and recreate on their own. It lives next to the clock, shows how much junk there is on the taskbar and cleans it with one click, when you shut down the PC or on a schedule.
+- **Safe by default** — never touches personal files, games, saves, open or recently changed files.
+- **Cleans by itself** — at PC shutdown, on a schedule or with one click.
+- **Always visible** — the amount of junk on the taskbar and in the tray.
+- **Nothing extra** — no ads, no telemetry, no admin rights.
 
 <p align="center">
-  <img src="docs/en/taskbar.png" alt="TempCleaner widget on the taskbar"><br><br>
-  <img src="docs/en/panel.png" width="340" alt="TempCleaner panel">
+  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Download TempCleaner</b></a> · <a href="#smartscreen-en">SHA-256 and SmartScreen</a> · Windows 10/11 · MIT · EN / RU / UK
+</p>
+
+<p align="center">
+  <img src="docs/en/taskbar.png" alt="TempCleaner Windows 11 taskbar widget showing reclaimable space"><br><br>
+  <img src="docs/en/panel.png" width="340" alt="TempCleaner panel — temporary files and browser cache cleanup">
 </p>
 
 ## Who it is for
@@ -151,13 +177,6 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 - **People who forget to clean up** — it does it by itself at shutdown.
 - **People wary of "cleaners"** — it removes temporary files only and never touches personal files, games or saves (details below).
 - **Gamers** — does nothing while a full-screen game runs and never deletes the GPU shader cache, so games don't have to rebuild shaders after a cleanup.
-
-## What you get
-
-- Free disk space without manual Disk Cleanup runs.
-- Always know how much junk has piled up: taskbar widget and tray icon.
-- Peace of mind: what is deleted and what is protected is listed below, and the code is open.
-- No ads, no telemetry, no accounts, no admin rights.
 
 ## How it works
 
@@ -168,8 +187,14 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 5. After a cleanup it shows a notification with the amount; the history is in "Log" (link in the panel).
 
 <p align="center">
-  <img src="docs/en/settings.png" width="860" alt="TempCleaner setup and settings window">
+  <img src="docs/en/settings.png" width="860" alt="TempCleaner automatic Windows cleanup settings">
 </p>
+
+## Why use it if Windows has Storage Sense?
+
+Storage Sense is built into Windows, and it is enough for many people. If it covers your needs, you don't need TempCleaner.
+
+TempCleaner adds what Storage Sense lacks: cache cleanup for popular browsers (Chrome, Edge, Firefox and others), cleanup at PC shutdown, a per-category junk counter right on the taskbar and a "keep files newer than N hours" guard. All in a ~300 KB app with no admin rights.
 
 ## Safety
 
@@ -204,6 +229,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 Run without installing: `TempCleaner.exe --portable`.
 
+<a id="smartscreen-en"></a>
+
 ### Why SmartScreen warns and how to check the file
 
 SmartScreen warns about new apps **without a code-signing certificate and without an established reputation** with Microsoft — by itself this does not mean the file is a virus. The exe is not signed yet, so check it yourself:
@@ -231,6 +258,23 @@ Do not turn off SmartScreen or your antivirus for this app.
 
 Settings and the log are stored in `%LOCALAPPDATA%\TempCleaner\`.
 
+## FAQ
+
+**Is it safe to delete temporary files in Windows?**
+Usually yes: Windows and apps recreate them. TempCleaner also skips recent and open files and never touches personal folders, games or saves. The Recycle Bin is not emptied by default.
+
+**How is TempCleaner different from CCleaner and BleachBit?**
+It is smaller and simpler: temporary files and caches only, automatically and in the background. No registry cleaning, no ads, no admin rights. CCleaner and BleachBit offer a different, broader set of features.
+
+**How do I clean temporary files automatically in Windows 10/11?**
+Turn on cleanup at PC shutdown in TempCleaner (on by default) or a schedule. The regular scan only counts and never deletes.
+
+**Can I free up disk space without deleting games or personal files?**
+Yes. Game folders, saves, Documents, Desktop and Downloads are never touched. The shader cache is reset only with a separate button.
+
+**Why does Windows SmartScreen warn about TempCleaner?**
+The file is not code-signed yet and has no reputation with Microsoft. Download it only from this repository and compare the SHA-256 — [how to check](#smartscreen-en). There is no need to turn SmartScreen off.
+
 ## Build
 
 Requires Windows and the C# compiler from [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022).
@@ -244,8 +288,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 Self-check without deleting anything: `TempCleaner.exe --dry-run` writes `dry-run.txt` next to the exe.
 
-## Author and license
+## Feedback, author and license
 
-Made by **kinogrant**. Ideas, bugs, custom features: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com) · [Issues](https://github.com/kinogrant/TempCleaner/issues). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+Made by **Valerii Sudorgin**. Found a bug or have an idea — [open an issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) or write: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Security issues — see [SECURITY.md](SECURITY.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
-[MIT](LICENSE) © 2026 kinogrant: you may use, change and share the code; keep the copyright notice with the author's name.
+[MIT](LICENSE) © 2026 Valerii Sudorgin: you may use, change and share the code; keep the copyright notice with the author's name.

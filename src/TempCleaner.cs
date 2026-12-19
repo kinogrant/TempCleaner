@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.6.0")]
+[assembly: AssemblyVersion("1.0.7.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.6.0")]
+[assembly: AssemblyFileVersion("1.0.7.0")]
 
 namespace TempCleaner
 {
@@ -1243,9 +1243,10 @@ namespace TempCleaner
         static readonly int[] UnitMinutes = { 1, 60, 1440 };
         static readonly Color Field = Color.FromArgb(55, 55, 55);
         const int ColW = 360, Gap = 12, Pad = 20, In = 14, Row = 32, Head = 40; // one spacing scale for the whole window
-        const int BodyTop = 72, Foot = Gap + 40 + 16; // header above the cards, buttons below them
+        const int BodyTop = 72; // header above the cards; "About" and the buttons below them
         List<Control> cards = new List<Control>();
         System.Windows.Forms.Panel body;
+        FlowLayoutPanel about;
         Button okBtn, cancelBtn;
 
         public SettingsForm(Settings s, bool setup)
@@ -1359,15 +1360,20 @@ namespace TempCleaner
             var cNot = ToggleRow(view, "s_notify", s.Notify, Head + 2 * Row);
             var cAuto = ToggleRow(view, "s_autostart", s.Autostart, Head + 3 * Row);
 
-            int rowH = Head + 5 * 22 + In + 10; // about and updates, same height
-            var about = Card(rowH, "s_about");
-            UI.Label(about, L.S("about_line", Program.Version), In, Head - 4, ColW - 2 * In, 20, UI.F(9), UI.Text);
-            UI.Label(about, L.S("copyright"), In, Head + 16, ColW - 2 * In, 34, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
-            UI.Label(about, L.S("contact"), In, Head + 50, ColW - 2 * In, 18, UI.F(8.5f), UI.Muted);
-            var l1 = Link(about, "Telegram @kinogrant", "https://t.me/kinogrant", In - 3, Head + 68);
-            Link(about, "seozpru@gmail.com", "mailto:seozpru@gmail.com?subject=TempCleaner", l1.Right + 12, Head + 68);
-            var l2 = Link(about, "GitHub", "https://github.com/" + Updater.Repo, In - 3, Head + 90);
-            Link(about, L.S("l_bug"), "https://github.com/" + Updater.Repo + "/issues", l2.Right + 12, Head + 90);
+            int rowH = Head + 5 * 22 + In + 10;
+            // About: in the footer left of the buttons, wraps to the width Arrange gives it
+            about = new FlowLayoutPanel { AutoSize = true, BackColor = UI.Bg, Margin = Padding.Empty }; Controls.Add(about);
+            Func<string, float, Color, Label> line = (t, size, c) =>
+            {
+                var l = new Label { Text = t, AutoSize = true, Font = UI.F(size), ForeColor = c, Margin = new Padding(0, 1, 10, 1) };
+                about.Controls.Add(l); return l;
+            };
+            line(L.S("about_line", Program.Version), 9, UI.Text);
+            about.SetFlowBreak(line(L.S("copyright"), 8.5f, UI.Muted), true);
+            line(L.S("contact"), 8.5f, UI.Muted);
+            foreach (var lk in new[] { new[] { "Telegram @kinogrant", "https://t.me/kinogrant" }, new[] { "seozpru@gmail.com", "mailto:seozpru@gmail.com?subject=TempCleaner" },
+                new[] { "GitHub", "https://github.com/" + Updater.Repo }, new[] { L.S("l_bug"), "https://github.com/" + Updater.Repo + "/issues" } })
+                { var l = Link(about, lk[0], lk[1], 0, 0); l.Font = UI.F(9); l.Margin = new Padding(0, 0, 8, 0); }
 
             var upd = Card(rowH, "s_updates");
             var cUpd = ToggleRow(upd, "s_upd_auto", s.CheckUpdates, Head - 4);
@@ -1432,7 +1438,6 @@ namespace TempCleaner
                     catch { MessageBox.Show(this, L.S("app_fail"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 };
             }
-            cards.Remove(about); cards.Add(about); // "About" goes last
 
             // footer, placed by Arrange
             var ok = okBtn = UI.Button(this, L.S(setup ? "install" : "save"), 0, 0, 180, 40, true);
@@ -1456,15 +1461,20 @@ namespace TempCleaner
         }
 
         // Cards flow into as many columns as the screen width fits (up to 4), each card under the shortest column;
-        // if the window is still taller than the screen, only the cards scroll and the header and buttons stay visible.
+        // if the window is still taller than the screen, only the cards scroll and the header, "About" and buttons stay visible.
         // Sizes are in 96-dpi pixels: the app is not DPI-aware, so Windows reports a scaled-down work area at 125/150 %.
         public void Arrange(Rectangle wa)
         {
             Size chrome = SizeFromClientSize(Size.Empty);
             int maxW = wa.Width - chrome.Width, maxH = wa.Height - chrome.Height, sb = SystemInformation.VerticalScrollBarWidth;
-            int cols = Math.Max(1, Math.Min(4, (maxW - 2 * Pad + Gap) / (ColW + Gap))), contentH, bodyH;
+            int cols = Math.Max(1, Math.Min(4, (maxW - 2 * Pad + Gap) / (ColW + Gap))), contentH, bodyH, foot;
             while (true)
             {
+                // "About" takes the footer width left of the buttons and wraps into as many lines as it needs
+                int aboutW = Math.Max(160, cols * (ColW + Gap) - Gap - okBtn.Width - cancelBtn.Width - 2 * Gap);
+                foreach (Control c in about.Controls) c.MaximumSize = new Size(aboutW, 0);
+                about.MaximumSize = new Size(aboutW, 0);
+                foot = Gap + Math.Max(okBtn.Height, about.GetPreferredSize(new Size(aboutW, 0)).Height) + 16;
                 var colH = new int[cols];
                 foreach (var c in cards)
                 {
@@ -1472,16 +1482,18 @@ namespace TempCleaner
                     c.Location = new Point(i * (ColW + Gap), colH[i]); colH[i] += c.Height + Gap;
                 }
                 contentH = colH.Max() - Gap;
-                bodyH = Math.Max(3 * Row, Math.Min(contentH, maxH - BodyTop - Foot));
+                bodyH = Math.Max(3 * Row, Math.Min(contentH, maxH - BodyTop - foot));
                 if (bodyH >= contentH || cols == 1 || cols * (ColW + Gap) - Gap + sb + 2 * Pad <= maxW) break;
                 cols--; // make room for the scrollbar
             }
             bool scroll = bodyH < contentH;
             int w = cols * (ColW + Gap) - Gap + (scroll ? sb : 0) + 2 * Pad, y = BodyTop + bodyH + Gap;
             body.AutoScroll = scroll; body.SetBounds(Pad, BodyTop, w - 2 * Pad, bodyH);
-            okBtn.Location = new Point(w - Pad - okBtn.Width, y);
-            cancelBtn.Location = new Point(okBtn.Left - Gap - cancelBtn.Width, y);
-            ClientSize = new Size(w, BodyTop + bodyH + Foot);
+            int btnY = y + (foot - Gap - 16 - okBtn.Height) / 2; // buttons centred against a tall "About"
+            okBtn.Location = new Point(w - Pad - okBtn.Width, btnY);
+            cancelBtn.Location = new Point(okBtn.Left - Gap - cancelBtn.Width, btnY);
+            about.Location = new Point(Pad, y);
+            ClientSize = new Size(w, BodyTop + bodyH + foot);
             if (IsHandleCreated) // after a language switch: stay on the screen
                 Location = new Point(Math.Max(wa.Left, Math.Min(Left, wa.Right - Width)), Math.Max(wa.Top, Math.Min(Top, wa.Bottom - Height)));
         }
@@ -1704,7 +1716,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.6";
+        public const string Version = "1.0.7";
 
         [STAThread]
         static void Main(string[] args)

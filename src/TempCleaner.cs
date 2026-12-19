@@ -1254,7 +1254,7 @@ namespace TempCleaner
         System.Windows.Forms.Panel Card(int h, string titleKey)
         {
             var c = new System.Windows.Forms.Panel { BackColor = UI.Card };
-            c.SetBounds(0, 0, ColW, h); body.Controls.Add(c); cards.Add(c); UI.Round(c, 10); // placed by Arrange
+            c.SetBounds(0, 0, ColW, h); c.Tag = h; body.Controls.Add(c); cards.Add(c); UI.Round(c, 10); // placed by Arrange
             UI.Label(c, L.S(titleKey), In, 10, c.Width - 2 * In, 22, UI.F(10.5f, FontStyle.Bold), UI.Text);
             return c;
         }
@@ -1352,7 +1352,7 @@ namespace TempCleaner
             var cNot = ToggleRow(view, "s_notify", s.Notify, Head + 2 * Row);
             var cAuto = ToggleRow(view, "s_autostart", s.Autostart, Head + 3 * Row);
 
-            int rowH = Head + 96 + In;
+            int rowH = Head + Row + 2 + 30 + 8 + 20 + In; // toggle row, status + button, link
             // About: in the footer left of the buttons, wraps to the width Arrange gives it
             about = new FlowLayoutPanel { AutoSize = true, BackColor = UI.Bg, Margin = Padding.Empty }; Controls.Add(about);
             Func<string, float, Color, Label> line = (t, size, c) =>
@@ -1368,14 +1368,14 @@ namespace TempCleaner
                 { var l = Link(about, lk[0], lk[1], 0, 0); l.Font = UI.F(9); l.Margin = new Padding(0, 0, 8, 0); }
 
             var upd = Card(rowH, "s_updates");
-            var cUpd = ToggleRow(upd, "s_upd_auto", s.CheckUpdates, Head - 4);
-            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + 30, ColW - 2 * In - 148, 30, UI.F(9), UI.Muted);
+            var cUpd = ToggleRow(upd, "s_upd_auto", s.CheckUpdates, Head);
+            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + Row + 2, ColW - 2 * In - 148, 30, UI.F(9), UI.Muted);
             // same look as the number fields and segments next to it
-            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + 30, 140, 30, false);
+            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + Row + 2, 140, 30, false);
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
             UI.Round(updBtn, 6);
-            Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + 68);
+            Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + Row + 2 + 30 + 8);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
             {
@@ -1395,7 +1395,7 @@ namespace TempCleaner
             };
 
             // Optional cards: Counter-Strike 2 (when Steam has CS2) and Apps (when Discord is installed)
-            int extraH = Head + 88;
+            int extraH = Head + 54 + 30 + In; // three lines of text, then one row of controls
             Toggle cCs2 = null;
             bool hasCs2 = Cs2.BuildId() != null, hasDiscord = Apps.DiscordSettingsFiles().Count > 0;
             Func<Control, string, int, Button> smallBtn = (parent, text, y) =>
@@ -1408,19 +1408,19 @@ namespace TempCleaner
             if (hasCs2)
             {
                 var cs = Card(extraH, "s_cs2");
-                UI.Label(cs, L.S("cs2_hint"), In, Head - 4, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+                UI.Label(cs, L.S("cs2_hint"), In, Head, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
                 cCs2 = new Toggle { Checked = s.Cs2Remind };
-                cCs2.Location = new Point(In, Head + 54); cs.Controls.Add(cCs2);
-                UI.Label(cs, L.S("cs2_remind_short"), In + 50, Head + 52, 120, 26, UI.F(9), UI.Text);
-                var rb = smallBtn(cs, L.S("cs2_reset"), Head + 50);
+                cCs2.Location = new Point(In, Head + 58); cs.Controls.Add(cCs2);
+                UI.Label(cs, L.S("cs2_remind_short"), In + 50, Head + 56, 120, 26, UI.F(9), UI.Text);
+                var rb = smallBtn(cs, L.S("cs2_reset"), Head + 54);
                 rb.Click += (o, e) => Cs2.ResetWithConfirm(this, s);
             }
             if (hasDiscord)
             {
                 var ap = Card(extraH, "s_apps");
-                UI.Label(ap, L.S("app_discord"), In, Head - 4, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
-                var db = smallBtn(ap, "", Head + 50);
-                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 50, db.Width, 30, UI.F(9), Color.FromArgb(120, 200, 140), ContentAlignment.MiddleCenter);
+                UI.Label(ap, L.S("app_discord"), In, Head, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+                var db = smallBtn(ap, "", Head + 54);
+                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 54, db.Width, 30, UI.F(9), Color.FromArgb(120, 200, 140), ContentAlignment.MiddleCenter);
                 Action syncDb = () =>
                 {
                     bool on = Apps.DiscordOptimized(), ours = Apps.DiscordChangedByUs();
@@ -1473,12 +1473,17 @@ namespace TempCleaner
                 about.MaximumSize = new Size(aboutW, 0);
                 foot = Gap + Math.Max(okBtn.Height, about.GetPreferredSize(new Size(aboutW, 0)).Height) + 16;
                 var colH = new int[cols];
+                var last = new Control[cols];
                 foreach (var c in cards)
                 {
                     int i = Array.IndexOf(colH, colH.Min());
-                    c.Location = new Point(i * (ColW + Gap), colH[i]); colH[i] += c.Height + Gap;
+                    c.Height = (int)c.Tag;
+                    c.Location = new Point(i * (ColW + Gap), colH[i]); colH[i] += c.Height + Gap; last[i] = c;
                 }
                 contentH = colH.Max() - Gap;
+                // every column ends on the same line: the last card of a shorter column grows to it
+                for (int i = 0; i < cols; i++) if (last[i] != null) last[i].Height += contentH + Gap - colH[i];
+                foreach (var c in cards) { var old = c.Region; UI.Round(c, 10); if (old != null) old.Dispose(); }
                 bodyH = Math.Max(3 * Row, Math.Min(contentH, maxH - BodyTop - foot));
                 if (bodyH >= contentH || cols == 1 || cols * (ColW + Gap) - Gap + sb + 2 * Pad <= maxW) break;
                 cols--; // make room for the scrollbar

@@ -1,0 +1,1340 @@
+// TempCleaner — free tray utility for Windows 10/11.
+// Watches temporary junk (temp folders, crash dumps, browser caches), shows it next to the clock
+// and cleans it on demand, on a schedule or when the PC shuts down.
+// Single exe, .NET Framework 4.8 (built into Windows), per-user install, no admin rights.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("TempCleaner")]
+[assembly: AssemblyProduct("TempCleaner")]
+[assembly: AssemblyDescription("Free temp files cleaner for Windows")]
+[assembly: AssemblyCompany("kinogrant")]
+[assembly: AssemblyVersion("1.0.0.0")]
+// Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
+
+namespace TempCleaner
+{
+    // ---------------- localization: en / ru / uk ----------------
+    static class L
+    {
+        public static string Lang = "en";
+        static readonly Dictionary<string, string[]> T = new Dictionary<string, string[]>
+        {
+            ["mb"] = new[] { "MB", "МБ", "МБ" },
+            ["gb"] = new[] { "GB", "ГБ", "ГБ" },
+            ["junk"] = new[] { "of junk can be removed", "мусора можно удалить", "сміття можна видалити" },
+            ["clean_none"] = new[] { "all clean — no junk", "чисто — мусора нет", "чисто — сміття немає" },
+            ["age_note"] = new[] { "Files newer than {0} are not counted", "Файлы моложе {0} не учитываются", "Файли, молодші за {0}, не враховуються" },
+            ["lvl_ok"] = new[] { "All good", "Всё в порядке", "Усе гаразд" },
+            ["lvl_soon"] = new[] { "Clean up soon", "Скоро стоит очистить", "Незабаром варто очистити" },
+            ["lvl_now"] = new[] { "We recommend cleaning now", "Рекомендуем очистить сейчас", "Радимо очистити зараз" },
+            ["t_temp"] = new[] { "Temporary files", "Временные файлы", "Тимчасові файли" },
+            ["t_wintemp"] = new[] { "Windows Temp", "Temp Windows", "Temp Windows" },
+            ["t_browser"] = new[] { "Browser cache", "Кэш браузеров", "Кеш браузерів" },
+            ["t_dumps"] = new[] { "Crash dumps", "Дампы падений", "Дампи збоїв" },
+            ["t_inet"] = new[] { "Windows internet cache", "Интернет-кэш Windows", "Інтернет-кеш Windows" },
+            ["t_wer"] = new[] { "Error reports", "Отчёты об ошибках", "Звіти про помилки" },
+            ["t_bin"] = new[] { "Recycle Bin", "Корзина", "Кошик" },
+            ["disk"] = new[] { "Drive C: {0} GB free of {1} GB", "Диск C: свободно {0} ГБ из {1} ГБ", "Диск C: вільно {0} ГБ з {1} ГБ" },
+            ["clean"] = new[] { "Clean up", "Очистить", "Очистити" },
+            ["cleaning"] = new[] { "Cleaning…", "Чищу…", "Чищу…" },
+            ["done"] = new[] { "Done: −{0}", "Готово: −{0}", "Готово: −{0}" },
+            ["last"] = new[] { "Last cleanup: {0} · {1}", "Последняя очистка: {0} · {1}", "Остання очистка: {0} · {1}" },
+            ["never"] = new[] { "No cleanups yet", "Очистки ещё не было", "Очищень ще не було" },
+            ["tip"] = new[] { "TempCleaner: {0} of junk — {1}", "TempCleaner: мусора {0} — {1}", "TempCleaner: сміття {0} — {1}" },
+            ["m_open"] = new[] { "Open", "Открыть", "Відкрити" },
+            ["m_clean"] = new[] { "Clean up now", "Очистить сейчас", "Очистити зараз" },
+            ["m_settings"] = new[] { "Settings", "Настройки", "Налаштування" },
+            ["m_log"] = new[] { "Log", "Журнал", "Журнал" },
+            ["m_exit"] = new[] { "Exit", "Выход", "Вихід" },
+            ["set_title"] = new[] { "TempCleaner — settings", "TempCleaner — настройки", "TempCleaner — налаштування" },
+            ["setup_title"] = new[] { "TempCleaner — setup", "TempCleaner — установка", "TempCleaner — встановлення" },
+            ["setup_hint"] = new[] { "Choose how TempCleaner works. You can change everything later in Settings.", "Выберите, как будет работать TempCleaner. Всё можно поменять позже в настройках.", "Оберіть, як працюватиме TempCleaner. Усе можна змінити пізніше в налаштуваннях." },
+            ["s_lang"] = new[] { "Language", "Язык", "Мова" },
+            ["s_auto"] = new[] { "Auto", "Авто", "Авто" },
+            ["set_head"] = new[] { "Settings", "Настройки", "Налаштування" },
+            ["setup_head"] = new[] { "Setup", "Установка", "Встановлення" },
+            ["s_about"] = new[] { "About", "О программе", "Про програму" },
+            ["about_line"] = new[] { "TempCleaner {0} · author kinogrant", "TempCleaner {0} · автор kinogrant", "TempCleaner {0} · автор kinogrant" },
+            ["thanks"] = new[] { "Thank you for trusting us and choosing our app!", "Спасибо, что доверились нам и выбрали наше приложение!", "Дякуємо, що довірилися нам і обрали наш застосунок!" },
+            ["thanks_where"] = new[] { "TempCleaner is ready: its icon is next to the clock, the widget is on the taskbar.", "TempCleaner готов: значок — рядом с часами, виджет — на панели задач.", "TempCleaner готовий: значок — поруч із годинником, віджет — на панелі завдань." },
+            ["thanks_ok"] = new[] { "Get started", "Начать", "Почати" },
+            ["l_bug"] = new[] { "Report a bug", "Сообщить об ошибке", "Повідомити про помилку" },
+            ["m_about"] = new[] { "About", "О программе", "Про програму" },
+            ["copyright"] = new[] { "© 2026 kinogrant. MIT license: you may use and change the code, keep the author's name.", "© 2026 kinogrant. Лицензия MIT: код можно использовать и менять, сохраняя имя автора.", "© 2026 kinogrant. Ліцензія MIT: код можна використовувати і змінювати, зберігаючи ім'я автора." },
+            ["contact"] = new[] { "Ideas, bugs, custom features — write to me:", "Идеи, ошибки, доработки — пишите:", "Ідеї, помилки, доопрацювання — пишіть:" },
+            ["s_updates"] = new[] { "Updates", "Обновления", "Оновлення" },
+            ["s_upd_auto"] = new[] { "Check for updates automatically", "Проверять обновления автоматически", "Перевіряти оновлення автоматично" },
+            ["upd_check"] = new[] { "Check now", "Проверить сейчас", "Перевірити зараз" },
+            ["upd_checking"] = new[] { "Checking…", "Проверяю…", "Перевіряю…" },
+            ["upd_latest"] = new[] { "You have the latest version {0}", "У вас последняя версия {0}", "У вас остання версія {0}" },
+            ["upd_fail"] = new[] { "Could not reach GitHub", "Не удалось связаться с GitHub", "Не вдалося зв'язатися з GitHub" },
+            ["upd_avail"] = new[] { "Update {0} available", "Доступно обновление {0}", "Доступне оновлення {0}" },
+            ["upd_install"] = new[] { "Update to {0}", "Обновить до {0}", "Оновити до {0}" },
+            ["upd_loading"] = new[] { "Downloading {0}…", "Скачиваю {0}…", "Завантажую {0}…" },
+            ["changes"] = new[] { "What's new in {0}", "Что нового в {0}", "Що нового в {0}" },
+            ["chg_1"] = new[] { "Taskbar widget and status colors", "Виджет на панели задач и цвета статуса", "Віджет на панелі завдань і кольори статусу" },
+            ["chg_2"] = new[] { "Browser caches, schedule, cleanup at shutdown", "Кэш браузеров, расписание, очистка при выключении", "Кеш браузерів, розклад, очищення при вимкненні" },
+            ["chg_3"] = new[] { "English, Russian and Ukrainian", "Русский, украинский и английский языки", "Українська, російська та англійська мови" },
+            ["chg_4"] = new[] { "Updates from GitHub in one click", "Обновления с GitHub в один клик", "Оновлення з GitHub в один клік" },
+            ["s_check"] = new[] { "Monitoring", "Проверка", "Перевірка" },
+            ["s_check_every"] = new[] { "Check for junk every", "Проверять мусор каждые", "Перевіряти сміття кожні" },
+            ["s_age"] = new[] { "Do not touch files newer than", "Не трогать файлы моложе", "Не чіпати файли, молодші за" },
+            ["s_when"] = new[] { "When to clean", "Когда чистить", "Коли чистити" },
+            ["s_shutdown"] = new[] { "When the PC shuts down or restarts", "При выключении и перезагрузке ПК", "При вимкненні та перезавантаженні ПК" },
+            ["s_schedule"] = new[] { "Automatically every", "Автоматически каждые", "Автоматично кожні" },
+            ["s_schedule_on"] = new[] { "Clean automatically on schedule", "Чистить автоматически по расписанию", "Чистити автоматично за розкладом" },
+            ["u_min"] = new[] { "minutes", "минут", "хвилин" },
+            ["u_hour"] = new[] { "hours", "часов", "годин" },
+            ["u_day"] = new[] { "days", "дней", "днів" },
+            ["u_min_s"] = new[] { "min", "мин", "хв" },
+            ["u_hour_s"] = new[] { "h", "ч", "год" },
+            ["u_day_s"] = new[] { "d", "дн.", "дн." },
+            ["s_what"] = new[] { "What to clean", "Что чистить", "Що чистити" },
+            ["s_view"] = new[] { "Display", "Отображение", "Відображення" },
+            ["s_bar"] = new[] { "Show widget on the taskbar", "Показывать виджет на панели задач", "Показувати віджет на панелі завдань" },
+            ["s_popup"] = new[] { "Open the panel by clicking the icon", "Открывать панель по клику на значок", "Відкривати панель кліком по значку" },
+            ["s_notify"] = new[] { "Notify after cleanup", "Уведомлять после очистки", "Сповіщати після очистки" },
+            ["s_autostart"] = new[] { "Start with Windows", "Запускать вместе с Windows", "Запускати разом з Windows" },
+            ["save"] = new[] { "Save", "Сохранить", "Зберегти" },
+            ["install"] = new[] { "Install", "Установить", "Встановити" },
+            ["cancel"] = new[] { "Cancel", "Отмена", "Скасувати" },
+            ["installed"] = new[] { "TempCleaner is installed. Its icon is next to the clock.", "TempCleaner установлен. Значок — рядом с часами.", "TempCleaner встановлено. Значок — поруч із годинником." },
+            ["uninstall_q"] = new[] { "Remove TempCleaner from this PC?", "Удалить TempCleaner с этого ПК?", "Видалити TempCleaner з цього ПК?" },
+            ["uninstalled"] = new[] { "TempCleaner has been removed.", "TempCleaner удалён.", "TempCleaner видалено." },
+            ["cleaned"] = new[] { "Removed {0} files, {1}", "Удалено файлов: {0}, {1}", "Видалено файлів: {0}, {1}" },
+        };
+
+        public static string S(string key, params object[] a)
+        {
+            string[] v;
+            if (!T.TryGetValue(key, out v)) return key;
+            string s = v[Lang == "ru" ? 1 : Lang == "uk" ? 2 : 0];
+            return a.Length > 0 ? string.Format(s, a) : s;
+        }
+
+        // Shown once after install, one at random
+        static readonly string[][] Wishes =
+        {
+            new[] { "May your PC always run fast and your drive stay free.", "Пусть ваш компьютер всегда работает быстро, а диск остаётся свободным.", "Нехай ваш комп'ютер завжди працює швидко, а диск залишається вільним." },
+            new[] { "Have a great day and a clean desktop!", "Отличного дня и чистого рабочего стола!", "Чудового дня і чистого робочого столу!" },
+            new[] { "Less junk on the disk — more room for great things.", "Меньше мусора на диске — больше места для важного.", "Менше сміття на диску — більше місця для важливого." },
+            new[] { "May every game load fast and every win be yours.", "Пусть каждая игра загружается быстро, а победы будут вашими.", "Нехай кожна гра завантажується швидко, а перемоги будуть вашими." },
+            new[] { "Enjoy a calm, fast and tidy computer.", "Наслаждайтесь спокойным, быстрым и аккуратным компьютером.", "Насолоджуйтеся спокійним, швидким і охайним комп'ютером." },
+            new[] { "Wishing you productive work and pleasant rest.", "Желаем продуктивной работы и приятного отдыха.", "Бажаємо продуктивної роботи та приємного відпочинку." },
+            new[] { "We'll take care of the junk — you take care of your plans.", "О мусоре позаботимся мы, а вы — о своих планах.", "Про сміття подбаємо ми, а ви — про свої плани." },
+            new[] { "May your browser fly and your files never get lost.", "Пусть браузер летает, а нужные файлы всегда находятся.", "Нехай браузер літає, а потрібні файли завжди знаходяться." },
+            new[] { "Good luck, inspiration and plenty of free gigabytes!", "Удачи, вдохновения и побольше свободных гигабайт!", "Удачі, натхнення і побільше вільних гігабайтів!" },
+            new[] { "Have a smooth day — without lags and extra clutter.", "Лёгкого дня — без тормозов и лишнего хлама.", "Легкого дня — без гальм і зайвого мотлоху." },
+            new[] { "May your computer serve you long and faithfully.", "Пусть ваш компьютер служит вам долго и верно.", "Нехай ваш комп'ютер служить вам довго і вірно." },
+            new[] { "Thank you for being with us. Have a wonderful time!", "Спасибо, что вы с нами. Приятного времяпрепровождения!", "Дякуємо, що ви з нами. Приємного проведення часу!" },
+        };
+
+        public static string Wish() { var w = Wishes[new Random().Next(Wishes.Length)]; return w[Lang == "ru" ? 1 : Lang == "uk" ? 2 : 0]; }
+
+        public static string Detect()
+        {
+            string c = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            return c == "ru" || c == "uk" ? c : "en";
+        }
+
+        public static void Apply(Settings s) { Lang = s.Lang == "auto" ? Detect() : s.Lang; }
+
+        public static string Size(long bytes)
+        {
+            double mb = bytes / 1048576.0;
+            return mb >= 1024 ? (mb / 1024).ToString("0.0") + " " + S("gb") : Math.Round(mb) + " " + S("mb");
+        }
+
+        // 90 -> "1.5 h"-like text using the largest whole unit
+        public static string Span(int minutes)
+        {
+            if (minutes >= 1440 && minutes % 1440 == 0) return minutes / 1440 + " " + S("u_day_s");
+            if (minutes >= 60 && minutes % 60 == 0) return minutes / 60 + " " + S("u_hour_s");
+            return minutes + " " + S("u_min_s");
+        }
+    }
+
+    // ---------------- settings (%LOCALAPPDATA%\TempCleaner\settings.ini) ----------------
+    class Settings
+    {
+        public string Lang = "auto";
+        public int CheckMinutes = 5;          // how often to recount junk
+        public int MinAgeMinutes = 60;        // files newer than this are never counted or deleted
+        public bool OnShutdown = true;
+        public bool ScheduleOn = false;
+        public int ScheduleMinutes = 1440;    // automatic cleanup period
+        public bool TTemp = true, TWinTemp = true, TBrowser = true, TDumps = true, TInet = true, TWer = true, TBin = false;
+        public bool TaskbarWidget = true, Popup = true, Notify = true, Autostart = true;
+        public bool CheckUpdates = true;          // once a day: asks github.com for the latest release, sends nothing else
+        public DateTime LastClean = DateTime.MinValue;
+
+        public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TempCleaner");
+        static string FilePath { get { return Path.Combine(Dir, "settings.ini"); } }
+
+        public static Settings Load()
+        {
+            var s = new Settings();
+            if (!File.Exists(FilePath)) return s;
+            foreach (string line in File.ReadAllLines(FilePath))
+            {
+                int i = line.IndexOf('=');
+                if (i <= 0) continue;
+                FieldInfo f = typeof(Settings).GetField(line.Substring(0, i).Trim());
+                if (f == null) continue;
+                string v = line.Substring(i + 1).Trim();
+                try
+                {
+                    if (f.FieldType == typeof(bool)) f.SetValue(s, v == "1" || v.ToLower() == "true");
+                    else if (f.FieldType == typeof(int)) f.SetValue(s, int.Parse(v, CultureInfo.InvariantCulture));
+                    else if (f.FieldType == typeof(DateTime)) f.SetValue(s, DateTime.Parse(v, CultureInfo.InvariantCulture));
+                    else f.SetValue(s, v);
+                }
+                catch { /* bad value -> default stays */ }
+            }
+            s.CheckMinutes = Math.Max(1, s.CheckMinutes);
+            s.MinAgeMinutes = Math.Max(0, s.MinAgeMinutes);
+            s.ScheduleMinutes = Math.Max(10, s.ScheduleMinutes);
+            return s;
+        }
+
+        public void Save()
+        {
+            Directory.CreateDirectory(Dir);
+            var lines = typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f =>
+            {
+                object v = f.GetValue(this);
+                string t = v is bool ? ((bool)v ? "1" : "0") : v is DateTime ? ((DateTime)v).ToString("s", CultureInfo.InvariantCulture) : Convert.ToString(v, CultureInfo.InvariantCulture);
+                return f.Name + "=" + t;
+            });
+            File.WriteAllLines(FilePath, lines);
+        }
+    }
+
+    // ---------------- cleaning ----------------
+    class Target
+    {
+        public string Key;
+        public List<string> Paths = new List<string>();
+        public string[] Keep = new string[0];
+        public Func<Settings, bool> On;
+    }
+
+    class CleanResult { public int Files; public long Bytes; }
+
+    static class Cleaner
+    {
+        static readonly object Gate = new object();
+        public static string LogFile { get { return Path.Combine(Settings.Dir, "log.txt"); } }
+
+        static IEnumerable<string> Dirs(string path) { try { return Directory.Exists(path) ? Directory.GetDirectories(path) : new string[0]; } catch { return new string[0]; } }
+
+        // Cache folders only: cookies, passwords, history and tabs stay untouched
+        static List<string> BrowserCaches(string la, string ra)
+        {
+            var r = new List<string>();
+            string[] chromium =
+            {
+                @"Google\Chrome\User Data", @"Microsoft\Edge\User Data", @"Yandex\YandexBrowser\User Data",
+                @"BraveSoftware\Brave-Browser\User Data", @"Vivaldi\User Data",
+            };
+            string[] cacheDirs = { "Cache", "Code Cache", "GPUCache", "Service Worker\\CacheStorage" };
+            foreach (string c in chromium)
+                foreach (string profile in Dirs(Path.Combine(la, c)))
+                    foreach (string cd in cacheDirs) r.Add(Path.Combine(profile, cd));
+            foreach (string opera in new[] { @"Opera Software\Opera Stable", @"Opera Software\Opera GX Stable" })
+                foreach (string cd in cacheDirs) { r.Add(Path.Combine(la, opera, cd)); r.Add(Path.Combine(ra, opera, cd)); }
+            foreach (string profile in Dirs(Path.Combine(la, @"Mozilla\Firefox\Profiles"))) r.Add(Path.Combine(profile, "cache2"));
+            return r;
+        }
+
+        public static List<Target> Targets()
+        {
+            string la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string ra = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string pd = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            var browser = new Target { Key = "t_browser", On = s => s.TBrowser };
+            browser.Paths.AddRange(BrowserCaches(la, ra));
+            return new List<Target>
+            {
+                // "claude" = temp folder of Claude Code sessions; kept to avoid breaking running tools
+                new Target { Key = "t_temp", Paths = { Path.GetTempPath() }, Keep = new[] { "claude" }, On = s => s.TTemp },
+                new Target { Key = "t_wintemp", Paths = { Path.Combine(win, "Temp") }, On = s => s.TWinTemp },
+                browser,
+                new Target { Key = "t_dumps", Paths = { Path.Combine(la, "CrashDumps") }, On = s => s.TDumps },
+                new Target { Key = "t_inet", Paths = { Path.Combine(la, @"Microsoft\Windows\INetCache") }, On = s => s.TInet },
+                new Target { Key = "t_wer", Paths = { Path.Combine(pd, @"Microsoft\Windows\WER\ReportArchive") }, On = s => s.TWer },
+            };
+            // GPU shader caches (NVIDIA DXCache, D3DSCache) are deliberately NOT cleaned: games would recompile shaders.
+        }
+
+        // Files under a folder older than cut, skipping folders we cannot read and junctions
+        static IEnumerable<FileInfo> Files(string root, string[] keep, DateTime cut)
+        {
+            if (!Directory.Exists(root)) yield break;
+            var stack = new Stack<DirectoryInfo>();
+            stack.Push(new DirectoryInfo(root));
+            bool top = true;
+            while (stack.Count > 0)
+            {
+                DirectoryInfo d = stack.Pop();
+                FileSystemInfo[] items;
+                try { items = d.GetFileSystemInfos(); } catch { continue; }
+                foreach (var e in items)
+                {
+                    if (top && keep.Contains(e.Name, StringComparer.OrdinalIgnoreCase)) continue;
+                    var sub = e as DirectoryInfo;
+                    if (sub != null) { if ((sub.Attributes & FileAttributes.ReparsePoint) == 0) stack.Push(sub); }
+                    else if (e.LastWriteTime < cut) yield return (FileInfo)e;
+                }
+                top = false;
+            }
+        }
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        struct SHQUERYRBINFO { public int cbSize; public long i64Size; public long i64NumItems; }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHQueryRecycleBin(string root, ref SHQUERYRBINFO info);
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHEmptyRecycleBin(IntPtr hwnd, string root, uint flags);
+
+        static long RecycleBinBytes()
+        {
+            var i = new SHQUERYRBINFO { cbSize = Marshal.SizeOf(typeof(SHQUERYRBINFO)) };
+            return SHQueryRecycleBin(null, ref i) == 0 ? i.i64Size : 0;
+        }
+
+        // Bytes per enabled category (+ recycle bin last)
+        public static List<KeyValuePair<string, long>> Report(Settings s)
+        {
+            DateTime cut = DateTime.Now.AddMinutes(-s.MinAgeMinutes);
+            var r = new List<KeyValuePair<string, long>>();
+            foreach (var t in Targets())
+            {
+                if (!t.On(s)) continue;
+                long sum = 0;
+                foreach (string p in t.Paths)
+                    foreach (var f in Files(p, t.Keep, cut)) { try { sum += f.Length; } catch { } }
+                r.Add(new KeyValuePair<string, long>(t.Key, sum));
+            }
+            if (s.TBin) r.Add(new KeyValuePair<string, long>("t_bin", RecycleBinBytes()));
+            return r;
+        }
+
+        public static CleanResult Clean(Settings s, string why)
+        {
+            lock (Gate)
+            {
+                var res = new CleanResult();
+                DateTime cut = DateTime.Now.AddMinutes(-s.MinAgeMinutes);
+                foreach (var t in Targets())
+                {
+                    if (!t.On(s)) continue;
+                    foreach (string p in t.Paths)
+                    {
+                        foreach (var f in Files(p, t.Keep, cut).ToList())
+                        {
+                            try
+                            {
+                                long len = f.Length;
+                                if ((f.Attributes & FileAttributes.ReadOnly) != 0) f.Attributes = FileAttributes.Normal;
+                                f.Delete();
+                                res.Files++; res.Bytes += len;
+                            }
+                            catch { /* file in use or no access: skip */ }
+                        }
+                        RemoveEmptyDirs(p, t.Keep);
+                    }
+                }
+                if (s.TBin)
+                {
+                    long b = RecycleBinBytes();
+                    if (b > 0 && SHEmptyRecycleBin(IntPtr.Zero, null, 0x1 | 0x2 | 0x4) == 0) res.Bytes += b; // no confirm, no progress, no sound
+                }
+                s.LastClean = DateTime.Now;
+                try { s.Save(); } catch { }
+                Log(why + " | " + res.Files + " files | " + Math.Round(res.Bytes / 1048576.0) + " MB");
+                return res;
+            }
+        }
+
+        // Removes empty subfolders; the root folder itself always stays
+        static void RemoveEmptyDirs(string root, string[] keep)
+        {
+            foreach (string d in Dirs(root))
+            {
+                if (keep.Contains(Path.GetFileName(d), StringComparer.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0) continue;
+                    foreach (string sub in Directory.GetDirectories(d, "*", SearchOption.AllDirectories).OrderByDescending(x => x.Length))
+                        if (!Directory.EnumerateFileSystemEntries(sub).Any()) Directory.Delete(sub);
+                    if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d);
+                }
+                catch { }
+            }
+        }
+
+        public static void Log(string msg)
+        {
+            try
+            {
+                Directory.CreateDirectory(Settings.Dir);
+                File.AppendAllText(LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " | " + msg + Environment.NewLine);
+            }
+            catch { }
+        }
+
+        public static string LastLine()
+        {
+            try
+            {
+                var l = File.ReadAllLines(LogFile).LastOrDefault(x => x.Contains("| manual |") || x.Contains("| shutdown |") || x.Contains("| schedule |"));
+                if (l == null) return L.S("never");
+                var p = l.Split(new[] { " | " }, StringSplitOptions.None);
+                return L.S("last", p[0], p[3].Replace("MB", L.S("mb")));
+            }
+            catch { return L.S("never"); }
+        }
+    }
+
+    // ---------------- updates from GitHub Releases ----------------
+    class UpdateInfo { public string Version, Url, ShaUrl; }
+
+    static class Updater
+    {
+        public const string Repo = "kinogrant/TempCleaner";
+
+        // Latest release with a TempCleaner.exe asset, or null (offline, rate limit, no release)
+        public static UpdateInfo Latest()
+        {
+            try
+            {
+                var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/" + Repo + "/releases/latest");
+                req.UserAgent = "TempCleaner/" + Program.Version; req.Accept = "application/vnd.github+json"; req.Timeout = 15000;
+                string json;
+                using (var resp = req.GetResponse()) using (var r = new StreamReader(resp.GetResponseStream())) json = r.ReadToEnd();
+                var tag = System.Text.RegularExpressions.Regex.Match(json, "\"tag_name\"\\s*:\\s*\"v?([0-9.]+)\"").Groups[1].Value;
+                // only assets of this repository's releases are accepted
+                string prefix = System.Text.RegularExpressions.Regex.Escape("https://github.com/" + Repo + "/releases/download/");
+                var url = System.Text.RegularExpressions.Regex.Match(json, "\"browser_download_url\"\\s*:\\s*\"(" + prefix + "[^\"/]+/TempCleaner\\.exe)\"").Groups[1].Value;
+                var sha = System.Text.RegularExpressions.Regex.Match(json, "\"browser_download_url\"\\s*:\\s*\"(" + prefix + "[^\"/]+/TempCleaner\\.exe\\.sha256)\"").Groups[1].Value;
+                if (tag.Length == 0 || url.Length == 0 || sha.Length == 0) return null;
+                return new UpdateInfo { Version = tag, Url = url, ShaUrl = sha };
+            }
+            catch { return null; }
+        }
+
+        public static bool IsNewer(string v)
+        {
+            Version a, b;
+            return Version.TryParse(v, out a) && Version.TryParse(Program.Version, out b) && a > b;
+        }
+
+        // Downloads the new exe into the app's own folder, checks its SHA-256 against TempCleaner.exe.sha256
+        // from the same release, then runs it with --update: it installs itself over this copy and restarts
+        public static void DownloadAndInstall(UpdateInfo u)
+        {
+            string dir = Path.Combine(Settings.Dir, "update");
+            Directory.CreateDirectory(dir);
+            string tmp = Path.Combine(dir, "TempCleaner-" + Guid.NewGuid().ToString("N") + ".exe");
+            string expected;
+            using (var wc = new System.Net.WebClient())
+            {
+                wc.Headers.Add("User-Agent", "TempCleaner/" + Program.Version);
+                expected = wc.DownloadString(u.ShaUrl).Trim().Split(' ', '\t', '\r', '\n')[0].ToLowerInvariant();
+                wc.Headers.Add("User-Agent", "TempCleaner/" + Program.Version);
+                wc.DownloadFile(u.Url, tmp);
+            }
+            string actual;
+            using (var f = new FileStream(tmp, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var h = System.Security.Cryptography.SHA256.Create())
+                actual = BitConverter.ToString(h.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
+            if (expected.Length != 64 || actual != expected) { File.Delete(tmp); throw new IOException("checksum mismatch"); }
+            Process.Start(tmp, "--update");
+        }
+    }
+
+    static class Level
+    {
+        // green < 300 MB, yellow 300 MB – 1 GB, red > 1 GB
+        public static Color Of(long bytes)
+        {
+            double mb = bytes / 1048576.0;
+            return mb >= 1024 ? Color.FromArgb(232, 72, 85) : mb >= 300 ? Color.FromArgb(250, 190, 60) : Color.FromArgb(70, 200, 120);
+        }
+        public static string Text(long bytes)
+        {
+            double mb = bytes / 1048576.0;
+            return L.S(mb >= 1024 ? "lvl_now" : mb >= 300 ? "lvl_soon" : "lvl_ok");
+        }
+    }
+
+    // ---------------- install / uninstall (per user, no admin) ----------------
+    static class Setup
+    {
+        const string UninstKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\TempCleaner";
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\TempCleaner");
+        public static readonly string Exe = Path.Combine(Dir, "TempCleaner.exe");
+        static string StartMenuLnk { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "TempCleaner.lnk"); } }
+
+        public static bool IsInstalled { get { return string.Equals(Path.GetFullPath(Application.ExecutablePath), Path.GetFullPath(Exe), StringComparison.OrdinalIgnoreCase); } }
+
+        public static void Install(Settings s)
+        {
+            foreach (var p in Process.GetProcessesByName("TempCleaner"))
+                if (p.Id != Process.GetCurrentProcess().Id) { try { p.Kill(); p.WaitForExit(3000); } catch { } }
+            Directory.CreateDirectory(Dir);
+            if (!IsInstalled) File.Copy(Application.ExecutablePath, Exe, true);
+            using (var k = Registry.CurrentUser.CreateSubKey(UninstKey))
+            {
+                k.SetValue("DisplayName", "TempCleaner");
+                k.SetValue("DisplayVersion", Program.Version);
+                k.SetValue("Publisher", "kinogrant");
+                k.SetValue("DisplayIcon", Exe);
+                k.SetValue("InstallLocation", Dir);
+                k.SetValue("UninstallString", "\"" + Exe + "\" --uninstall");
+                k.SetValue("NoModify", 1, RegistryValueKind.DWord);
+                k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+                k.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024), RegistryValueKind.DWord);
+            }
+            Shortcut(StartMenuLnk, Exe);
+            ApplyAutostart(s);
+            s.Save();
+        }
+
+        public static void ApplyAutostart(Settings s)
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
+            {
+                if (s.Autostart) k.SetValue("TempCleaner", "\"" + Exe + "\"");
+                else k.DeleteValue("TempCleaner", false);
+            }
+        }
+
+        public static void Uninstall()
+        {
+            L.Apply(Settings.Load());
+            if (MessageBox.Show(L.S("uninstall_q"), "TempCleaner", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            foreach (var p in Process.GetProcessesByName("TempCleaner"))
+                if (p.Id != Process.GetCurrentProcess().Id) { try { p.Kill(); } catch { } }
+            using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) k.DeleteValue("TempCleaner", false);
+            Registry.CurrentUser.DeleteSubKeyTree(UninstKey, false);
+            try { File.Delete(StartMenuLnk); } catch { }
+            try { Directory.Delete(Settings.Dir, true); } catch { }
+            MessageBox.Show(L.S("uninstalled"), "TempCleaner");
+            // a running exe cannot delete itself: cmd removes the folder after we exit
+            Process.Start(new ProcessStartInfo("cmd.exe", "/c timeout /t 2 /nobreak >nul & rmdir /s /q \"" + Dir + "\"") { CreateNoWindow = true, UseShellExecute = false });
+        }
+
+        static void Shortcut(string lnk, string target)
+        {
+            try
+            {
+                Type t = Type.GetTypeFromProgID("WScript.Shell");
+                object sh = Activator.CreateInstance(t);
+                object sc = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
+                Type st = sc.GetType();
+                st.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { target });
+                st.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { Path.GetDirectoryName(target) });
+                st.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { target + ",0" });
+                st.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
+            }
+            catch { }
+        }
+    }
+
+    // ---------------- look & feel ----------------
+    static class UI
+    {
+        public static readonly Color Bg = Color.FromArgb(32, 32, 32), Card = Color.FromArgb(43, 43, 43), Text = Color.FromArgb(226, 226, 226),
+            Muted = Color.FromArgb(160, 160, 160), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(0, 103, 192),
+            Soft = Color.FromArgb(84, 124, 148), Sel = Color.FromArgb(78, 78, 78); // calm "on" state; bright Accent only on the main action
+
+        public static Font F(float size, FontStyle st = FontStyle.Regular) { return new Font("Segoe UI", size, st); }
+
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
+        public static void Dark(Form f)
+        {
+            f.HandleCreated += (o, e) =>
+            {
+                int on = 1, round = 2;
+                DwmSetWindowAttribute(f.Handle, 20, ref on, 4);    // dark title bar / border
+                DwmSetWindowAttribute(f.Handle, 33, ref round, 4); // Windows 11 rounded corners
+            };
+        }
+
+        public static void Round(Control c, int r)
+        {
+            var p = new GraphicsPath(); int w = c.Width, h = c.Height, d = r * 2;
+            p.AddArc(0, 0, d, d, 180, 90); p.AddArc(w - d - 1, 0, d, d, 270, 90);
+            p.AddArc(w - d - 1, h - d - 1, d, d, 0, 90); p.AddArc(0, h - d - 1, d, d, 90, 90); p.CloseFigure();
+            c.Region = new Region(p);
+        }
+
+        public static Label Label(Control parent, string text, int x, int y, int w, int h, Font f, Color c, ContentAlignment a = ContentAlignment.MiddleLeft)
+        {
+            var l = new Label { Text = text, Font = f, ForeColor = c, BackColor = Color.Transparent, TextAlign = a };
+            l.SetBounds(x, y, w, h); parent.Controls.Add(l); return l;
+        }
+
+        public static Button Button(Control parent, string text, int x, int y, int w, int h, bool primary)
+        {
+            var b = new Button { Text = text, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = F(10, primary ? FontStyle.Bold : FontStyle.Regular) };
+            b.FlatAppearance.BorderSize = 0;
+            b.BackColor = primary ? Accent : Color.FromArgb(60, 60, 60);
+            b.ForeColor = primary ? Color.Black : Text;
+            b.FlatAppearance.MouseOverBackColor = primary ? AccentHover : Color.FromArgb(75, 75, 75);
+            b.FlatAppearance.MouseDownBackColor = primary ? AccentDown : Color.FromArgb(50, 50, 50);
+            b.SetBounds(x, y, w, h); parent.Controls.Add(b); Round(b, 6); return b;
+        }
+
+        static Bitmap baseIcon;
+        public static Bitmap BaseIcon
+        {
+            get
+            {
+                if (baseIcon == null)
+                    using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.png")) baseIcon = new Bitmap(st);
+                return baseIcon;
+            }
+        }
+
+        [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+        // App icon + status dot in the bottom-right corner
+        public static Icon TrayIcon(Color status)
+        {
+            using (var b = new Bitmap(32, 32))
+            {
+                using (var g = Graphics.FromImage(b))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.DrawImage(BaseIcon, 0, 0, 32, 32);
+                    using (var dark = new SolidBrush(Color.FromArgb(32, 32, 32))) g.FillEllipse(dark, 17, 17, 15, 15);
+                    using (var st = new SolidBrush(status)) g.FillEllipse(st, 19, 19, 11, 11);
+                }
+                IntPtr h = b.GetHicon();
+                Icon ic = (Icon)Icon.FromHandle(h).Clone();
+                DestroyIcon(h);
+                return ic;
+            }
+        }
+    }
+
+    // ---------------- popup panel near the clock ----------------
+    class Panel : Form
+    {
+        readonly TrayApp app;
+        readonly Label big, sub, dot, state, disk, last, note, ver;
+
+        public void SetUpdate(UpdateInfo u, bool blinkOn)
+        {
+            if (u == null) { ver.Text = "v" + Program.Version; ver.ForeColor = UI.Muted; ver.Cursor = Cursors.Default; return; }
+            ver.Text = (blinkOn ? "● " : "○ ") + L.S("upd_install", u.Version);
+            ver.ForeColor = blinkOn ? UI.Accent : UI.Text; ver.Cursor = Cursors.Hand;
+        }
+        readonly System.Windows.Forms.Panel barBg, barFg, card;
+        readonly Button btn;
+        const int W = 340;
+
+        public Panel(TrayApp app)
+        {
+            this.app = app;
+            FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; StartPosition = FormStartPosition.Manual;
+            BackColor = UI.Bg; Width = W; Font = UI.F(9.5f); KeyPreview = true;
+            UI.Dark(this);
+
+            UI.Label(this, "TempCleaner", 20, 16, 200, 20, UI.F(9, FontStyle.Bold), UI.Muted);
+            var gear = UI.Label(this, "⚙", W - 46, 10, 30, 30, UI.F(13), UI.Muted, ContentAlignment.MiddleCenter);
+            gear.Cursor = Cursors.Hand; gear.Click += (o, e) => { Hide(); app.OpenSettings(); };
+            big = UI.Label(this, "…", 18, 40, 300, 52, UI.F(26, FontStyle.Bold), UI.Text);
+            sub = UI.Label(this, "", 21, 90, 300, 20, UI.F(9.5f), UI.Muted);
+
+            barBg = new System.Windows.Forms.Panel { BackColor = Color.FromArgb(60, 60, 60) };
+            barBg.SetBounds(20, 118, W - 40, 8); Controls.Add(barBg); UI.Round(barBg, 4);
+            barFg = new System.Windows.Forms.Panel(); barFg.SetBounds(0, 0, 0, 8); barBg.Controls.Add(barFg);
+            dot = UI.Label(this, "●", 18, 130, 16, 22, UI.F(10), UI.Muted);
+            state = UI.Label(this, "", 34, 130, 280, 22, UI.F(9.5f, FontStyle.Bold), UI.Text);
+
+            card = new System.Windows.Forms.Panel { BackColor = UI.Card };
+            Controls.Add(card);
+            note = UI.Label(this, "", 20, 0, W - 40, 18, UI.F(8.5f), UI.Muted);
+            disk = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), UI.Muted);
+            btn = UI.Button(this, L.S("clean"), 16, 0, W - 32, 38, true);
+            btn.Click += async (o, e) =>
+            {
+                btn.Enabled = false; btn.Text = L.S("cleaning");
+                var r = await Task.Run(() => Cleaner.Clean(app.S, "manual"));
+                btn.Text = L.S("done", L.Size(r.Bytes));
+                await Task.Delay(1000);
+                btn.Text = L.S("clean"); btn.Enabled = true;
+                app.Recount();
+            };
+            last = UI.Label(this, "", 16, 0, W - 32 - 130, 18, UI.F(8.5f), UI.Muted);
+            // version in the footer, like GitHub; turns into a blinking "update" link when a new release exists
+            ver = UI.Label(this, "v" + Program.Version, W - 16 - 130, 0, 130, 18, UI.F(8.5f), UI.Muted, ContentAlignment.MiddleRight);
+            ver.Click += (o, e) => app.InstallUpdate();
+            Deactivate += (o, e) => Hide();
+            KeyDown += (o, e) => { if (e.KeyCode == Keys.Escape) Hide(); };
+        }
+
+        public void Render(List<KeyValuePair<string, long>> rep)
+        {
+            long total = rep.Sum(x => x.Value);
+            Color c = Level.Of(total);
+            big.Text = L.Size(total);
+            sub.Text = total > 0 ? L.S("junk") : L.S("clean_none");
+            barFg.BackColor = c; barFg.Width = (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width);
+            dot.ForeColor = c; state.Text = Level.Text(total);
+            btn.Text = L.S("clean");
+
+            foreach (Control ctl in card.Controls.Cast<Control>().ToList()) ctl.Dispose();
+            int y = 10;
+            foreach (var kv in rep)
+            {
+                UI.Label(card, L.S(kv.Key), 14, y, 190, 22, UI.F(9.5f), UI.Text);
+                UI.Label(card, L.Size(kv.Value), 190, y, W - 32 - 204, 22, UI.F(9.5f), UI.Muted, ContentAlignment.MiddleRight);
+                y += 25;
+            }
+            card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, 8);
+            int top = card.Bottom + 6;
+            note.Text = app.S.MinAgeMinutes > 0 ? L.S("age_note", L.Span(app.S.MinAgeMinutes)) : "";
+            note.Top = top; top += note.Text.Length > 0 ? 20 : 0;
+            try
+            {
+                var d = new DriveInfo("C");
+                long free = d.AvailableFreeSpace / 1073741824, size = d.TotalSize / 1073741824;
+                disk.Text = L.S("disk", free, size);
+                disk.ForeColor = free < 20 ? Color.FromArgb(232, 72, 85) : UI.Muted;
+            }
+            catch { disk.Text = ""; }
+            disk.Top = top; btn.Top = top + 28; last.Top = btn.Bottom + 6;
+            last.Text = Cleaner.LastLine();
+            ver.Top = last.Top;
+            Height = last.Bottom + 12;
+        }
+
+        readonly System.Windows.Forms.Timer anim = new System.Windows.Forms.Timer { Interval = 10 };
+        Stopwatch animClock;
+        int animY;
+
+        // Slides up 24 px and fades in over ~200 ms with ease-out, like Windows 11 flyouts
+        public void ShowNearClock()
+        {
+            Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+            animY = wa.Bottom - Height - 12;
+            Location = new Point(wa.Right - Width - 12, animY + 24);
+            Opacity = 0; Show(); Activate();
+            ActiveControl = null; // Enter/Space must not trigger "Clean up" by accident
+            animClock = Stopwatch.StartNew();
+            if (anim.Tag == null)
+            {
+                anim.Tag = 1;
+                anim.Tick += (o, e) =>
+                {
+                    double t = Math.Min(1.0, animClock.ElapsedMilliseconds / 200.0);
+                    double k = 1 - Math.Pow(1 - t, 3);
+                    Opacity = k; Top = animY + (int)Math.Round(24 * (1 - k));
+                    if (t >= 1.0) anim.Stop();
+                };
+            }
+            anim.Start();
+        }
+    }
+
+    // ---------------- small widget embedded into the taskbar ----------------
+    class TaskbarWidget : Form
+    {
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string name);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string name);
+        [DllImport("user32.dll")] static extern IntPtr SetParent(IntPtr child, IntPtr parent);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [DllImport("user32.dll")] static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+
+        string line1 = "…", line2 = "";
+        Color status = Color.Gray;
+        IntPtr tray;
+        readonly System.Windows.Forms.Timer pos = new System.Windows.Forms.Timer { Interval = 2000 };
+
+        public TaskbarWidget(TrayApp app)
+        {
+            FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; TopMost = true;
+            BackColor = Color.FromArgb(28, 28, 28); // close to the dark taskbar
+            DoubleBuffered = true; Size = new Size(150, 40); Cursor = Cursors.Hand;
+            Click += (o, e) => app.TogglePanel();
+            pos.Tick += (o, e) => Place();
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get { var cp = base.CreateParams; cp.ExStyle |= 0x80 | 0x08000000; return cp; } // toolwindow, never takes focus
+        }
+
+        public void Attach()
+        {
+            tray = FindWindow("Shell_TrayWnd", null);
+            if (tray == IntPtr.Zero) return;
+            // Windows 11 draws the taskbar with XAML composition that covers child windows,
+            // so the widget is a small topmost window placed over the taskbar, left of the tray area.
+            Show();
+            Place();
+            pos.Start();
+        }
+
+        void Place()
+        {
+            tray = FindWindow("Shell_TrayWnd", null); // explorer may restart
+            if (tray == IntPtr.Zero) return;
+            RECT tr, nr;
+            GetWindowRect(tray, out tr);
+            IntPtr notify = FindWindowEx(tray, IntPtr.Zero, "TrayNotifyWnd", null);
+            int left = notify != IntPtr.Zero && GetWindowRect(notify, out nr) && nr.Right > nr.Left ? nr.Left : tr.Right - 260;
+            bool hide = FullscreenAppActive() || tr.Bottom - tr.Top < 20; // games / auto-hidden taskbar
+            if (hide) { if (Visible) Hide(); return; }
+            if (!Visible) Show();
+            SetWindowPos(Handle, (IntPtr)(-1), left - Width - 8, tr.Top + (tr.Bottom - tr.Top - Height) / 2, Width, Height, 0x0010); // HWND_TOPMOST, no activate
+        }
+
+        // Windows' own answer: a full-screen game (D3D), a presentation or a full-screen app is running
+        [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
+        static bool FullscreenAppActive()
+        {
+            int st;
+            if (SHQueryUserNotificationState(out st) != 0) return false;
+            return st == 2 || st == 3 || st == 4; // QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE
+        }
+
+        bool updDot;
+        public void SetData(long total)
+        {
+            status = Level.Of(total); line1 = L.Size(total); line2 = Level.Text(total);
+            Invalidate();
+        }
+        public void SetUpdate(bool dotOn) { if (updDot != dotOn) { updDot = dotOn; Invalidate(); } }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            g.DrawImage(UI.BaseIcon, 4, 10, 20, 20);
+            using (var ring = new SolidBrush(Color.FromArgb(32, 32, 32))) g.FillEllipse(ring, 16, 22, 11, 11);
+            using (var st = new SolidBrush(status)) g.FillEllipse(st, 18, 24, 7, 7);
+            if (updDot) using (var ub = new SolidBrush(UI.Accent)) g.FillEllipse(ub, 1, 7, 7, 7); // blinking: update available
+            using (var f1 = UI.F(9, FontStyle.Bold)) using (var f2 = UI.F(7.5f)) using (var b2 = new SolidBrush(Color.FromArgb(210, 210, 210)))
+            {
+                g.DrawString(line1, f1, Brushes.White, 30, 3);
+                g.DrawString(line2, f2, b2, 30, 21);
+            }
+        }
+    }
+
+    // ---------------- modern controls for the settings window ----------------
+    class Toggle : Control
+    {
+        bool on;
+        public event Action Changed;
+        public bool Checked { get { return on; } set { if (on == value) return; on = value; Invalidate(); if (Changed != null) Changed(); } }
+
+        public Toggle()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            Size = new Size(44, 22); Cursor = Cursors.Hand; BackColor = Color.Transparent;
+        }
+
+        protected override void OnClick(EventArgs e) { Checked = !Checked; base.OnClick(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            var r = new Rectangle(1, 1, Width - 3, Height - 3);
+            using (var path = Pill(r))
+            {
+                if (on) using (var b = new SolidBrush(Enabled ? UI.Soft : Color.FromArgb(60, 74, 84))) g.FillPath(b, path);
+                else using (var p = new Pen(Enabled ? Color.FromArgb(150, 150, 150) : Color.FromArgb(80, 80, 80), 1.3f)) g.DrawPath(p, path);
+            }
+            int d = Height - 10, x = on ? Width - d - 6 : 5;
+            using (var k = new SolidBrush(on ? UI.Text : (Enabled ? Color.FromArgb(200, 200, 200) : Color.FromArgb(90, 90, 90))))
+                g.FillEllipse(k, x, 4, d, d);
+        }
+
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+
+        public static GraphicsPath Pill(Rectangle r)
+        {
+            var p = new GraphicsPath(); int d = r.Height;
+            p.AddArc(r.X, r.Y, d, d, 90, 180); p.AddArc(r.Right - d, r.Y, d, d, 270, 180); p.CloseFigure(); return p;
+        }
+    }
+
+    // A row of buttons where exactly one is selected (Windows 11 style)
+    class Segmented : Control
+    {
+        readonly string[] items;
+        int sel;
+        public event Action Changed;
+        public int Selected { get { return sel; } set { sel = Math.Max(0, Math.Min(items.Length - 1, value)); Invalidate(); } }
+
+        public Segmented(string[] items, int selected)
+        {
+            this.items = items; sel = Math.Max(0, selected);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent; Cursor = Cursors.Hand; Height = 30; Font = UI.F(9);
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            int i = Math.Min(items.Length - 1, e.X * items.Length / Width);
+            if (i != sel) { sel = i; Invalidate(); if (Changed != null) Changed(); }
+        }
+
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var bg = RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), 6))
+            using (var b = new SolidBrush(Color.FromArgb(55, 55, 55))) g.FillPath(b, bg);
+            float w = (float)Width / items.Length;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var cell = new Rectangle((int)(i * w) + 3, 3, (int)w - 6, Height - 7);
+                if (i == sel)
+                    using (var p = RoundRect(cell, 4)) using (var b = new SolidBrush(Enabled ? UI.Sel : Color.FromArgb(62, 62, 62))) g.FillPath(b, p);
+                Color tc = i == sel ? (Enabled ? Color.White : UI.Muted) : (Enabled ? UI.Muted : Color.FromArgb(100, 100, 100));
+                TextRenderer.DrawText(g, items[i], Font, cell, tc, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+        }
+
+        public static GraphicsPath RoundRect(Rectangle r, int rad)
+        {
+            var p = new GraphicsPath(); int d = rad * 2;
+            p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p;
+        }
+    }
+
+    // ---------------- settings / setup window ----------------
+    class SettingsForm : Form
+    {
+        readonly Settings s;
+        readonly bool setup;
+        public bool Done;
+        static readonly int[] UnitMinutes = { 1, 60, 1440 };
+        static readonly Color Field = Color.FromArgb(55, 55, 55);
+        const int ColW = 360, Gap = 12, Pad = 20, In = 14, Row = 32, Head = 40; // one spacing scale for the whole window
+
+        public SettingsForm(Settings s, bool setup)
+        {
+            this.s = s; this.setup = setup;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen; BackColor = UI.Bg; ForeColor = UI.Text; Font = UI.F(9.5f);
+            Icon = Icon.FromHandle(new Bitmap(UI.BaseIcon, 32, 32).GetHicon());
+            DoubleBuffered = true;
+            UI.Dark(this);
+            Build();
+        }
+
+        // Rounded card with a title; rows are added inside it
+        System.Windows.Forms.Panel Card(int x, int y, int h, string titleKey, int w = 0)
+        {
+            var c = new System.Windows.Forms.Panel { BackColor = UI.Card };
+            c.SetBounds(x, y, w > 0 ? w : ColW, h); Controls.Add(c); UI.Round(c, 10);
+            UI.Label(c, L.S(titleKey), In, 10, c.Width - 2 * In, 22, UI.F(10.5f, FontStyle.Bold), UI.Text);
+            return c;
+        }
+
+        Toggle ToggleRow(Control card, string key, bool val, int y)
+        {
+            UI.Label(card, L.S(key), In, y, ColW - 80, 26, UI.F(9.5f), UI.Text);
+            var t = new Toggle { Checked = val };
+            t.Location = new Point(ColW - In - t.Width, y + 2); card.Controls.Add(t);
+            return t;
+        }
+
+        LinkLabel Link(Control parent, string text, string url, int x, int y)
+        {
+            var l = new LinkLabel { Text = text, AutoSize = true, Font = UI.F(9.5f), LinkColor = Color.FromArgb(150, 188, 210), ActiveLinkColor = UI.Accent, LinkBehavior = LinkBehavior.HoverUnderline, BackColor = Color.Transparent };
+            l.Location = new Point(x, y); parent.Controls.Add(l);
+            l.LinkClicked += (o, e) => { try { Process.Start(url); } catch { } };
+            return l;
+        }
+
+        // "label" then "[ 30 ] [min|h|d]" — returns a getter of the value in minutes
+        Func<int> PeriodRow(Control card, string key, int minutes, int minMinutes, int y, List<Control> group = null)
+        {
+            var lbl = UI.Label(card, L.S(key), In, y, ColW - 2 * In, 20, UI.F(9), UI.Muted);
+            int unit = minutes > 0 && minutes % 1440 == 0 ? 2 : minutes > 0 && minutes % 60 == 0 ? 1 : 0;
+
+            var host = new System.Windows.Forms.Panel { BackColor = Field, Cursor = Cursors.IBeam };
+            host.SetBounds(In, y + 22, 70, 30); card.Controls.Add(host); UI.Round(host, 6);
+            var box = new TextBox
+            {
+                BorderStyle = BorderStyle.None, BackColor = Field, ForeColor = UI.Text, Font = UI.F(11, FontStyle.Bold),
+                TextAlign = HorizontalAlignment.Center, MaxLength = 4, Text = (minutes / UnitMinutes[unit]).ToString()
+            };
+            box.SetBounds(6, 5, 58, 22); host.Controls.Add(box);
+            box.KeyPress += (o, e) => { if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true; };
+            host.Click += (o, e) => box.Focus();
+
+            var seg = new Segmented(new[] { L.S("u_min_s"), L.S("u_hour_s"), L.S("u_day_s") }, unit);
+            seg.SetBounds(In + 80, y + 22, ColW - 2 * In - 80, 30); card.Controls.Add(seg);
+            if (group != null) group.AddRange(new Control[] { lbl, host, box, seg });
+            return () =>
+            {
+                int n; int.TryParse(box.Text, out n);
+                return Math.Max(minMinutes, n * UnitMinutes[seg.Selected]);
+            };
+        }
+
+        void Build()
+        {
+            SuspendLayout();
+            foreach (Control ctl in Controls.Cast<Control>().ToList()) ctl.Dispose();
+            Text = L.S(setup ? "setup_title" : "set_title");
+            int x1 = Pad, x2 = Pad + ColW + Gap;
+
+            // header
+            var logo = new PictureBox { Image = UI.BaseIcon, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent };
+            logo.SetBounds(Pad, 18, 44, 44); Controls.Add(logo);
+            UI.Label(this, L.S(setup ? "setup_head" : "set_head"), Pad + 56, 16, 600, 28, UI.F(15, FontStyle.Bold), UI.Text);
+            UI.Label(this, setup ? L.S("setup_hint") : "TempCleaner " + Program.Version, Pad + 57, 44, 640, 20, UI.F(9), UI.Muted);
+            int top = 80;
+
+            // left column
+            const int Period = 56; // label + field row
+            var lang = Card(x1, top, Head + 32 + In, "s_lang");
+            string[] codes = { "auto", "en", "ru", "uk" };
+            var langSeg = new Segmented(new[] { L.S("s_auto"), "EN", "RU", "UK" }, Array.IndexOf(codes, s.Lang));
+            langSeg.SetBounds(In, Head, ColW - 2 * In, 32); lang.Controls.Add(langSeg);
+            langSeg.Changed += () => { s.Lang = codes[langSeg.Selected]; L.Apply(s); BeginInvoke((Action)Build); };
+
+            var chk = Card(x1, lang.Bottom + Gap, Head + 2 * Period + In, "s_check");
+            var check = PeriodRow(chk, "s_check_every", s.CheckMinutes, 1, Head);
+            var age = PeriodRow(chk, "s_age", s.MinAgeMinutes, 0, Head + Period);
+
+            string[] what = { "t_temp", "t_wintemp", "t_browser", "t_dumps", "t_inet", "t_wer", "t_bin" };
+            int whenH = Head + 2 * Row + Period + In;
+            int whatH = Head + what.Length * Row + 6, viewH = Head + 4 * Row + 6;
+            int leftH = lang.Height + chk.Height + whenH + 2 * Gap, rightH = whatH + viewH + Gap;
+            if (leftH < rightH) whenH += rightH - leftH; else viewH += leftH - rightH; // both columns end on one line
+
+            var when = Card(x1, chk.Bottom + Gap, whenH, "s_when");
+            var shut = ToggleRow(when, "s_shutdown", s.OnShutdown, Head);
+            var schedOn = ToggleRow(when, "s_schedule_on", s.ScheduleOn, Head + Row);
+            var schedGroup = new List<Control>();
+            var sched = PeriodRow(when, "s_schedule", s.ScheduleMinutes, 10, Head + 2 * Row, schedGroup);
+            Action syncSched = () => { foreach (var c in schedGroup) c.Enabled = schedOn.Checked; };
+            schedOn.Changed += syncSched; syncSched();
+
+            // right column
+            bool[] whatVal = { s.TTemp, s.TWinTemp, s.TBrowser, s.TDumps, s.TInet, s.TWer, s.TBin };
+            var whatCard = Card(x2, top, whatH, "s_what");
+            var whatT = new Toggle[what.Length];
+            for (int i = 0; i < what.Length; i++) whatT[i] = ToggleRow(whatCard, what[i], whatVal[i], Head + i * Row);
+
+            var view = Card(x2, whatCard.Bottom + Gap, viewH, "s_view");
+            var cBar = ToggleRow(view, "s_bar", s.TaskbarWidget, Head);
+            var cPop = ToggleRow(view, "s_popup", s.Popup, Head + Row);
+            var cNot = ToggleRow(view, "s_notify", s.Notify, Head + 2 * Row);
+            var cAuto = ToggleRow(view, "s_autostart", s.Autostart, Head + 3 * Row);
+
+            // bottom row: about (left) and updates (right), same height
+            int width = x2 + ColW + Pad, rowY = view.Bottom + Gap, rowH = Head + 5 * 22 + In + 10;
+            var about = Card(x1, rowY, rowH, "s_about");
+            UI.Label(about, L.S("about_line", Program.Version), In, Head - 4, ColW - 2 * In, 20, UI.F(9), UI.Text);
+            UI.Label(about, L.S("copyright"), In, Head + 16, ColW - 2 * In, 34, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+            UI.Label(about, L.S("contact"), In, Head + 50, ColW - 2 * In, 18, UI.F(8.5f), UI.Muted);
+            var l1 = Link(about, "Telegram @kinogrant", "https://t.me/kinogrant", In - 3, Head + 68);
+            Link(about, "seozpru@gmail.com", "mailto:seozpru@gmail.com?subject=TempCleaner", l1.Right + 12, Head + 68);
+            var l2 = Link(about, "GitHub", "https://github.com/" + Updater.Repo, In - 3, Head + 90);
+            Link(about, L.S("l_bug"), "https://github.com/" + Updater.Repo + "/issues", l2.Right + 12, Head + 90);
+
+            var upd = Card(x2, rowY, rowH, "s_updates");
+            var cUpd = ToggleRow(upd, "s_upd_auto", s.CheckUpdates, Head - 4);
+            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + 30, ColW - 140, 30, UI.F(9), UI.Muted);
+            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 120, Head + 30, 120, 30, false);
+            updBtn.Font = UI.F(9);
+            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_1") + " · " + L.S("chg_2") + " · " + L.S("chg_3") + " · " + L.S("chg_4"),
+                In, Head + 64, ColW - 2 * In, 68, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
+            UpdateInfo found = null;
+            updBtn.Click += async (o, e) =>
+            {
+                if (found != null)
+                {
+                    updBtn.Enabled = false; updStatus.Text = L.S("upd_loading", found.Version);
+                    try { await Task.Run(() => Updater.DownloadAndInstall(found)); Application.Exit(); }
+                    catch { updStatus.Text = L.S("upd_fail"); updBtn.Enabled = true; }
+                    return;
+                }
+                updBtn.Enabled = false; updStatus.Text = L.S("upd_checking");
+                var u = await Task.Run(() => Updater.Latest());
+                updBtn.Enabled = true;
+                if (u == null) updStatus.Text = L.S("upd_fail");
+                else if (!Updater.IsNewer(u.Version)) updStatus.Text = L.S("upd_latest", Program.Version);
+                else { found = u; updStatus.Text = L.S("upd_avail", u.Version); updStatus.ForeColor = UI.Text; updBtn.Text = L.S("upd_install", u.Version); }
+            };
+
+            // footer
+            int bottom = about.Bottom + Gap + 4;
+            var ok = UI.Button(this, L.S(setup ? "install" : "save"), width - Pad - 180, bottom, 180, 40, true);
+            var cancel = UI.Button(this, L.S("cancel"), width - Pad - 180 - 12 - 140, bottom, 140, 40, false);
+            ClientSize = new Size(width, bottom + 40 + Pad);
+            AcceptButton = ok; CancelButton = cancel;
+            cancel.Click += (o, e) => Close();
+            ok.Click += (o, e) =>
+            {
+                s.CheckMinutes = check(); s.MinAgeMinutes = age();
+                s.OnShutdown = shut.Checked; s.ScheduleOn = schedOn.Checked; s.ScheduleMinutes = sched();
+                s.TTemp = whatT[0].Checked; s.TWinTemp = whatT[1].Checked; s.TBrowser = whatT[2].Checked; s.TDumps = whatT[3].Checked;
+                s.TInet = whatT[4].Checked; s.TWer = whatT[5].Checked; s.TBin = whatT[6].Checked;
+                s.TaskbarWidget = cBar.Checked; s.Popup = cPop.Checked; s.Notify = cNot.Checked; s.Autostart = cAuto.Checked;
+                s.CheckUpdates = cUpd.Checked;
+                if (setup) Setup.Install(s); else { s.Save(); if (Setup.IsInstalled) Setup.ApplyAutostart(s); }
+                Done = true; Close();
+            };
+            ResumeLayout();
+        }
+    }
+
+    // ---------------- "thank you" window after install ----------------
+    class ThanksForm : Form
+    {
+        public ThanksForm()
+        {
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = true; TopMost = true;
+            StartPosition = FormStartPosition.CenterScreen; BackColor = UI.Bg; ForeColor = UI.Text; Font = UI.F(9.5f);
+            Text = "TempCleaner"; Icon = Icon.FromHandle(new Bitmap(UI.BaseIcon, 32, 32).GetHicon());
+            UI.Dark(this);
+            const int W = 440, P = 24;
+            var logo = new PictureBox { Image = UI.BaseIcon, SizeMode = PictureBoxSizeMode.Zoom };
+            logo.SetBounds((W - 72) / 2, P, 72, 72); Controls.Add(logo);
+            UI.Label(this, L.S("thanks"), P, P + 84, W - 2 * P, 52, UI.F(13, FontStyle.Bold), UI.Text, ContentAlignment.MiddleCenter);
+            UI.Label(this, L.Wish(), P, P + 140, W - 2 * P, 44, UI.F(10), UI.Text, ContentAlignment.MiddleCenter);
+            UI.Label(this, L.S("thanks_where"), P, P + 188, W - 2 * P, 36, UI.F(9), UI.Muted, ContentAlignment.MiddleCenter);
+            var ok = UI.Button(this, L.S("thanks_ok"), (W - 200) / 2, P + 236, 200, 40, true);
+            ok.Click += (o, e) => Close();
+            AcceptButton = ok;
+            ClientSize = new Size(W, P + 236 + 40 + P);
+        }
+    }
+
+    // ---------------- tray app ----------------
+    class TrayApp : ApplicationContext
+    {
+        public Settings S;
+        readonly NotifyIcon icon = new NotifyIcon();
+        readonly Panel panel;
+        TaskbarWidget bar;
+        readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+        List<KeyValuePair<string, long>> rep = new List<KeyValuePair<string, long>>();
+        bool busy;
+        UpdateInfo upd;
+        DateTime lastUpdateCheck = DateTime.MinValue;
+        readonly System.Windows.Forms.Timer blink = new System.Windows.Forms.Timer { Interval = 700 };
+        bool blinkOn;
+
+        // Once a day; a found release makes the panel footer and the widget dot blink
+        void CheckUpdate()
+        {
+            if (!S.CheckUpdates || upd != null || DateTime.Now - lastUpdateCheck < TimeSpan.FromHours(24)) return;
+            lastUpdateCheck = DateTime.Now;
+            Task.Run(() => Updater.Latest()).ContinueWith(t => panel.BeginInvoke((Action)(() =>
+            {
+                if (t.Result == null || !Updater.IsNewer(t.Result.Version)) return;
+                upd = t.Result; blink.Start();
+                if (S.Notify) icon.ShowBalloonTip(5000, "TempCleaner", L.S("upd_avail", upd.Version), ToolTipIcon.Info);
+            })));
+        }
+
+        public async void InstallUpdate()
+        {
+            if (upd == null) return;
+            blink.Stop(); panel.SetUpdate(null, false);
+            icon.ShowBalloonTip(3000, "TempCleaner", L.S("upd_loading", upd.Version), ToolTipIcon.Info);
+            try { var u = upd; await Task.Run(() => Updater.DownloadAndInstall(u)); icon.Visible = false; ExitThread(); }
+            catch { icon.ShowBalloonTip(3000, "TempCleaner", L.S("upd_fail"), ToolTipIcon.Warning); blink.Start(); }
+        }
+
+        public TrayApp(Settings s, bool show)
+        {
+            S = s;
+            panel = new Panel(this);
+            var force = panel.Handle; // create the window now: it marshals background results to the UI thread
+            icon.Icon = UI.TrayIcon(Level.Of(0)); icon.Text = "TempCleaner"; icon.Visible = true;
+            BuildMenu();
+            icon.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left && S.Popup) TogglePanel(); };
+            ApplyWidget();
+            SystemEvents.SessionEnding += (o, e) => { if (S.OnShutdown) Cleaner.Clean(S, "shutdown"); icon.Visible = false; };
+            timer.Interval = S.CheckMinutes * 60000;
+            timer.Tick += (o, e) => { CheckSchedule(); Recount(); PromoteTrayIcon(); CheckUpdate(); };
+            timer.Start();
+            blink.Tick += (o, e) => { blinkOn = !blinkOn; panel.SetUpdate(upd, blinkOn); if (bar != null) bar.SetUpdate(upd != null && blinkOn); };
+            var first = new System.Windows.Forms.Timer { Interval = 20000 }; // first update check shortly after start, not during boot
+            first.Tick += (o, e) => { first.Stop(); CheckUpdate(); };
+            first.Start();
+            Recount(show);
+            var t = new System.Windows.Forms.Timer { Interval = 4000 };
+            t.Tick += (o, e) => { t.Stop(); PromoteTrayIcon(); };
+            t.Start();
+            CheckSchedule();
+        }
+
+        void BuildMenu()
+        {
+            var m = new ContextMenuStrip();
+            m.Items.Add(L.S("m_open"), null, (o, e) => TogglePanel());
+            m.Items.Add(L.S("m_clean"), null, async (o, e) => { var r = await Task.Run(() => Cleaner.Clean(S, "manual")); Notify(r); Recount(); });
+            m.Items.Add(L.S("m_settings"), null, (o, e) => OpenSettings());
+            m.Items.Add(L.S("m_log"), null, (o, e) => { if (File.Exists(Cleaner.LogFile)) Process.Start("notepad.exe", "\"" + Cleaner.LogFile + "\""); });
+            m.Items.Add(L.S("m_about"), null, (o, e) => OpenSettings());
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(L.S("m_exit"), null, (o, e) => { icon.Visible = false; if (bar != null) bar.Close(); ExitThread(); });
+            icon.ContextMenuStrip = m;
+        }
+
+        void ApplyWidget()
+        {
+            if (S.TaskbarWidget && bar == null) { bar = new TaskbarWidget(this); bar.Attach(); if (rep.Count > 0) bar.SetData(rep.Sum(x => x.Value)); }
+            else if (!S.TaskbarWidget && bar != null) { bar.Close(); bar = null; }
+        }
+
+        public void TogglePanel()
+        {
+            if (panel.Visible) { panel.Hide(); return; }
+            panel.Render(rep);
+            panel.ShowNearClock();
+            Recount();
+        }
+
+        public void OpenSettings()
+        {
+            using (var f = new SettingsForm(S, false)) f.ShowDialog();
+            L.Apply(S); BuildMenu(); ApplyWidget();
+            timer.Interval = S.CheckMinutes * 60000;
+            Recount();
+        }
+
+        void Notify(CleanResult r)
+        {
+            if (S.Notify) icon.ShowBalloonTip(3000, "TempCleaner", L.S("cleaned", r.Files, L.Size(r.Bytes)), ToolTipIcon.Info);
+        }
+
+        void CheckSchedule()
+        {
+            if (!S.ScheduleOn || DateTime.Now - S.LastClean < TimeSpan.FromMinutes(S.ScheduleMinutes)) return;
+            Task.Run(() => Cleaner.Clean(S, "schedule")).ContinueWith(t => panel.BeginInvoke((Action)(() => { Notify(t.Result); Recount(); })));
+        }
+
+        public void Recount(bool thenShow = false)
+        {
+            if (busy) return;
+            busy = true;
+            Task.Run(() => Cleaner.Report(S)).ContinueWith(t => panel.BeginInvoke((Action)(() =>
+            {
+                busy = false;
+                if (t.IsFaulted) return;
+                rep = t.Result;
+                long total = rep.Sum(x => x.Value);
+                var old = icon.Icon; icon.Icon = UI.TrayIcon(Level.Of(total)); if (old != null) old.Dispose();
+                string tip = L.S("tip", L.Size(total), Level.Text(total).ToLower());
+                icon.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
+                if (bar != null) bar.SetData(total);
+                if (panel.Visible) panel.Render(rep);
+                if (thenShow) { panel.Render(rep); panel.ShowNearClock(); }
+            })));
+        }
+
+        // Windows 11 hides new tray icons under "^"; show ours next to the clock once (the user can hide it again in Settings)
+        void PromoteTrayIcon()
+        {
+            try
+            {
+                using (var root = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings"))
+                {
+                    if (root == null) return;
+                    foreach (string n in root.GetSubKeyNames())
+                        using (var k = root.OpenSubKey(n, true))
+                        {
+                            string p = k == null ? null : k.GetValue("ExecutablePath") as string;
+                            if (p != null && string.Equals(Path.GetFullPath(p), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)
+                                && k.GetValue("IsPromoted") == null)
+                                k.SetValue("IsPromoted", 1, RegistryValueKind.DWord);
+                        }
+                }
+            }
+            catch { }
+        }
+    }
+
+    static class Program
+    {
+        public const string Version = "1.0.0";
+
+        [STAThread]
+        static void Main(string[] args)
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            var a = new HashSet<string>(args.Select(x => x.ToLowerInvariant()));
+
+            if (a.Contains("--uninstall")) { Setup.Uninstall(); return; }
+            if (a.Contains("--update"))    // started by the updater from %TEMP%: install over the old copy, keep settings, restart
+            {
+                Settings us = Settings.Load();
+                Thread.Sleep(1500); // let the old copy exit
+                Setup.Install(us);
+                Process.Start(Setup.Exe);
+                return;
+            }
+            if (a.Contains("--dry-run"))   // self-check: count junk without deleting, print to a file next to the exe
+            {
+                var r = Cleaner.Report(Settings.Load());
+                File.WriteAllLines(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "dry-run.txt"),
+                    r.Select(x => x.Key + ": " + x.Value + " bytes"));
+                return;
+            }
+
+            Settings s = Settings.Load();
+            L.Apply(s);
+            if (a.Contains("--thanks")) { using (var t = new ThanksForm()) t.ShowDialog(); return; } // preview of the after-install window
+
+            // first run from a download folder = setup wizard
+            if (!Setup.IsInstalled && !a.Contains("--portable"))
+            {
+                var f = new SettingsForm(s, true);
+                Application.Run(f);
+                if (f.Done)
+                {
+                    using (var thanks = new ThanksForm()) thanks.ShowDialog();
+                    Process.Start(Setup.Exe, "--show");
+                }
+                return;
+            }
+
+            bool fresh;
+            using (var mutex = new Mutex(true, @"Local\TempCleanerTray", out fresh))
+            {
+                if (!fresh) return;
+                try { foreach (var old in Directory.GetFiles(Path.Combine(Settings.Dir, "update"))) File.Delete(old); } catch { } // leftovers of a finished update
+                Application.Run(new TrayApp(s, a.Contains("--show")));
+            }
+        }
+    }
+}

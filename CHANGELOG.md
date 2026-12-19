@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.0.3 — 2026-12-19
+
+- Counter-Strike 2 card (shown when Steam has CS2): one-click GPU shader cache reset (NVIDIA/AMD) and a reminder after each CS2 update — never runs by itself, asks first
+- Apps card (shown when Discord is installed): turn on Discord hardware acceleration in one click, old settings kept in settings.json.bak
+- Taskbar widget shows news instead of "All good": "Update 1.0.x — click" with a blinking dot, or "CS2 updated — reset shaders"
+- Widget width follows its text
+
 ## 1.0.2 — 2026-12-19
 
 - Hard protection list checked on every delete: GPU shader caches (NVIDIA, AMD, Intel, DirectX), Steam shader cache, game folders, saves, Documents, Desktop and Downloads are never deleted — even if a future cleanup target overlaps them

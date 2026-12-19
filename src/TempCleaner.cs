@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("kinogrant")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace TempCleaner
 {
@@ -91,6 +91,9 @@ namespace TempCleaner
             ["chg_2"] = new[] { "Browser caches, schedule, cleanup at shutdown", "Кэш браузеров, расписание, очистка при выключении", "Кеш браузерів, розклад, очищення при вимкненні" },
             ["chg_3"] = new[] { "English, Russian and Ukrainian", "Русский, украинский и английский языки", "Українська, російська та англійська мови" },
             ["chg_4"] = new[] { "Updates from GitHub in one click", "Обновления с GitHub в один клик", "Оновлення з GitHub в один клік" },
+            ["chg_5"] = new[] { "Safer cleanup of shared Windows folders", "Безопаснее очистка общих папок Windows", "Безпечніше очищення спільних папок Windows" },
+            ["chg_6"] = new[] { "Update downloads are checked with SHA-256", "Скачанные обновления сверяются по SHA-256", "Завантажені оновлення звіряються за SHA-256" },
+            ["chg_7"] = new[] { "Unified button style in Settings", "Единый стиль кнопок в настройках", "Єдиний стиль кнопок у налаштуваннях" },
             ["s_check"] = new[] { "Monitoring", "Проверка", "Перевірка" },
             ["s_check_every"] = new[] { "Check for junk every", "Проверять мусор каждые", "Перевіряти сміття кожні" },
             ["s_age"] = new[] { "Do not touch files newer than", "Не трогать файлы моложе", "Не чіпати файли, молодші за" },
@@ -663,6 +666,7 @@ namespace TempCleaner
     {
         readonly TrayApp app;
         readonly Label big, sub, dot, state, disk, last, note, ver;
+        readonly IconPill gear;
 
         public void SetUpdate(UpdateInfo u, bool blinkOn)
         {
@@ -682,8 +686,9 @@ namespace TempCleaner
             UI.Dark(this);
 
             UI.Label(this, "TempCleaner", 20, 16, 200, 20, UI.F(9, FontStyle.Bold), UI.Muted);
-            var gear = UI.Label(this, "⚙", W - 46, 10, 30, 30, UI.F(13), UI.Muted, ContentAlignment.MiddleCenter);
-            gear.Cursor = Cursors.Hand; gear.Click += (o, e) => { Hide(); app.OpenSettings(); };
+            gear = new IconPill("\uE713", L.S("m_settings"));
+            Controls.Add(gear); gear.PlaceRight(W - 12, 11); // vertically centred with the "TempCleaner" title
+            gear.Click += (o, e) => { Hide(); app.OpenSettings(); };
             big = UI.Label(this, "…", 18, 40, 300, 52, UI.F(26, FontStyle.Bold), UI.Text);
             sub = UI.Label(this, "", 21, 90, 300, 20, UI.F(9.5f), UI.Muted);
 
@@ -724,6 +729,7 @@ namespace TempCleaner
             barFg.BackColor = c; barFg.Width = (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width);
             dot.ForeColor = c; state.Text = Level.Text(total);
             btn.Text = L.S("clean");
+            gear.Label = L.S("m_settings");
 
             foreach (Control ctl in card.Controls.Cast<Control>().ToList()) ctl.Dispose();
             int y = 10;
@@ -903,6 +909,66 @@ namespace TempCleaner
         {
             var p = new GraphicsPath(); int d = r.Height;
             p.AddArc(r.X, r.Y, d, d, 90, 180); p.AddArc(r.Right - d, r.Y, d, d, 270, 180); p.CloseFigure(); return p;
+        }
+    }
+
+    // Gear icon button; on hover a pill grows to the left and the label slides out, on leave it hides again
+    class IconPill : Control
+    {
+        readonly string glyph;
+        string label;
+        public string Label { set { label = value; Relayout(); } } // language may change in Settings
+        readonly Font iconFont, textFont;
+        readonly System.Windows.Forms.Timer anim = new System.Windows.Forms.Timer { Interval = 10 };
+        double k, target; // 0 = icon only, 1 = icon + label
+        int rightEdge;
+        const int H = 30;
+
+        public IconPill(string glyph, string label)
+        {
+            this.glyph = glyph; this.label = label;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent; Cursor = Cursors.Hand;
+            // Windows 11 icon font, Windows 10 fallback; both have U+E713 "Settings"
+            iconFont = new Font(FontFamily.Families.Any(f => f.Name == "Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets", 11.5f);
+            textFont = UI.F(9);
+            anim.Tick += (o, e) =>
+            {
+                k += (target - k) * 0.35;
+                if (Math.Abs(target - k) < 0.02) { k = target; anim.Stop(); }
+                Relayout();
+            };
+            MouseEnter += (o, e) => { target = 1; anim.Start(); };
+            MouseLeave += (o, e) => { target = 0; anim.Start(); };
+        }
+
+        int Full { get { return H + 4 + TextRenderer.MeasureText(label, textFont).Width; } }
+
+        public void PlaceRight(int right, int top) { rightEdge = right; Top = top; Relayout(); }
+
+        void Relayout()
+        {
+            int w = H + (int)Math.Round((Full - H) * k);
+            SetBounds(rightEdge - w, Top, w, H);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (k > 0.01)
+                using (var p = Toggle.Pill(new Rectangle(0, 0, Width - 1, H - 1)))
+                using (var b = new SolidBrush(Color.FromArgb((int)(255 * k), 55, 55, 55))) g.FillPath(b, p);
+            Color c = k > 0.5 ? UI.Text : UI.Muted;
+            TextRenderer.DrawText(g, glyph, iconFont, new Rectangle(Width - H, 0, H, H), c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            if (k > 0.15)
+            {
+                int alpha = (int)(255 * Math.Min(1, (k - 0.15) / 0.85));
+                var tc = Color.FromArgb(alpha, UI.Text);
+                using (var tb = new SolidBrush(tc))
+                using (var sf = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.None, FormatFlags = StringFormatFlags.NoWrap })
+                    g.DrawString(label, textFont, tb, new RectangleF(0, 0, Width - H + 2, H), sf);
+            }
         }
     }
 
@@ -1091,10 +1157,13 @@ namespace TempCleaner
 
             var upd = Card(x2, rowY, rowH, "s_updates");
             var cUpd = ToggleRow(upd, "s_upd_auto", s.CheckUpdates, Head - 4);
-            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + 30, ColW - 140, 30, UI.F(9), UI.Muted);
-            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 120, Head + 30, 120, 30, false);
-            updBtn.Font = UI.F(9);
-            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_1") + " · " + L.S("chg_2") + " · " + L.S("chg_3") + " · " + L.S("chg_4"),
+            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + 30, ColW - 2 * In - 148, 30, UI.F(9), UI.Muted);
+            // same look as the number fields and segments next to it
+            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + 30, 140, 30, false);
+            updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
+            updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
+            UI.Round(updBtn, 6);
+            UI.Label(upd, L.S("changes", Program.Version) + ": " + L.S("chg_5") + " · " + L.S("chg_6") + " · " + L.S("chg_7"),
                 In, Head + 64, ColW - 2 * In, 68, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
@@ -1308,7 +1377,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         [STAThread]
         static void Main(string[] args)
@@ -1354,7 +1423,7 @@ namespace TempCleaner
             bool fresh;
             using (var mutex = new Mutex(true, @"Local\TempCleanerTray", out fresh))
             {
-                if (!fresh) return;
+                if (!fresh && !a.Contains("--preview")) return; // --preview: second copy for testing the look
                 try { foreach (var old in Directory.GetFiles(Path.Combine(Settings.Dir, "update"))) File.Delete(old); } catch { } // leftovers of a finished update
                 Application.Run(new TrayApp(s, a.Contains("--show")));
             }

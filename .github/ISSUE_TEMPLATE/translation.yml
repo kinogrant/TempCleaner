@@ -1,0 +1,27 @@
+name: Translation / Перевод
+description: Wrong or unclear text in the app / Неточный или непонятный текст в программе
+title: "[Text]: "
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language / Язык
+      options:
+        - English
+        - Русский
+        - Українська
+    validations:
+      required: true
+  - type: input
+    id: now
+    attributes:
+      label: Text now / Сейчас написано
+    validations:
+      required: true
+  - type: input
+    id: better
+    attributes:
+      label: Better / Лучше так
+    validations:
+      required: true

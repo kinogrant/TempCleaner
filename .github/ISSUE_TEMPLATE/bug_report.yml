@@ -1,0 +1,43 @@
+name: Bug report / Ошибка
+description: Something does not work as expected / Что-то работает не так
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "RU, UK and EN are welcome. / Можно писать по-русски, по-украински или по-английски."
+  - type: input
+    id: version
+    attributes:
+      label: TempCleaner version / Версия
+      placeholder: "1.0.8"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options:
+        - Windows 11
+        - Windows 10
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Что случилось?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Как повторить
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Что ожидали?
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, log / Скриншоты, журнал
+      description: "Log: right-click the icon → Log. Remove personal data. / Журнал: правый клик по значку → «Журнал». Уберите личные данные."

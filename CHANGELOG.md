@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.0.8 — 2026-12-19
+
+- Author shown by name: Valerii Sudorgin (Валерий Судоргин) — in the app, LICENSE and README
+- "Report a bug" opens a bug form with the app version already filled in
+- GitHub: issue forms (bug, idea, translation), SECURITY.md
+- README: clearer first screen, "Why use it if Windows has Storage Sense?" and FAQ in Russian and English
+
 ## 1.0.7 — 2026-12-19
 
 - Setup and Settings window: "About" (version, author, license, contacts) moved from its own card to the footer, left of the buttons — the window is lower and fits small screens with less scrolling

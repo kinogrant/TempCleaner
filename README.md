@@ -290,6 +290,8 @@ Self-check without deleting anything: `TempCleaner.exe --dry-run` writes `dry-ru
 
 ## Feedback, author and license
 
+**Roadmap:** macOS version (menu bar app) — in development, not released yet: signing needs a paid Apple Developer license. / Версия для macOS — в разработке, для подписи нужна платная лицензия Apple Developer.
+
 Made by **Valerii Sudorgin**. Found a bug or have an idea — [open an issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) or write: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Security issues — see [SECURITY.md](SECURITY.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 [MIT](LICENSE) © 2026 Valerii Sudorgin: you may use, change and share the code; keep the copyright notice with the author's name.

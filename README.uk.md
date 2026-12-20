@@ -84,7 +84,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Плани
 
-- Версія для macOS (у рядку меню)
+- Версія для macOS (у рядку меню) — у розробці; для підпису потрібна платна ліцензія Apple Developer, тому поки не випущена
 - Підпис коду, щоб SmartScreen не попереджав
 - Нові місця для очищення на запит — [створіть issue](https://github.com/kinogrant/TempCleaner/issues)
 

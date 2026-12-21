@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-## Unreleased
+## 1.1.1 — 2026-12-21
 
 - No status dot on the tray icon and the taskbar widget while there is little to clean (under 300 MB); the yellow and orange dots stay as a reminder
 

@@ -6,6 +6,8 @@
 - Placeholders instead of "…" and empty lists: the panel opens at once with skeleton bars and fills in when the scan ends; in Settings the update check and the Discord state show a placeholder while they are being found out
 - The panel from `--show` no longer waits for the first scan before it appears
 - `--settings` opens the settings window for a preview (nothing is saved)
+- The panel keeps its size while loading: category names are shown at once, only the sizes are placeholders; the progress bar is neutral grey (colour stays on the status dot)
+- Settings: fields, segments and buttons are 40 px high, "Cancel" and "Save" have the same size
 
 ## 1.0.14 — 2026-12-21
 

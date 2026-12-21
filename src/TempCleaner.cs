@@ -333,6 +333,14 @@ namespace TempCleaner
         }
 
         // Bytes per enabled category (+ recycle bin last)
+        // Category names are known before the scan: the panel shows them at once and only the sizes are placeholders
+        public static List<string> Keys(Settings s)
+        {
+            var k = Targets().Where(t => t.On(s)).Select(t => t.Key).ToList();
+            if (s.TBin) k.Add("t_bin");
+            return k;
+        }
+
         public static List<KeyValuePair<string, long>> Report(Settings s)
         {
             DateTime cut = DateTime.Now.AddMinutes(-s.MinAgeMinutes);
@@ -887,7 +895,7 @@ namespace TempCleaner
             cs2 = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), UI.Muted);
             cs2.Cursor = Cursors.Hand; cs2.Visible = false;
             cs2.Click += (o, e) => app.ResetCs2Cache();
-            btn = UI.Button(this, L.S("clean"), 16, 0, W - 32, 38, true);
+            btn = UI.Button(this, L.S("clean"), 16, 0, W - 32, 40, true);
             bool busy = false; // while cleaning the button keeps its colours (black on blue), clicks are ignored
             btn.Click += async (o, e) =>
             {
@@ -900,7 +908,7 @@ namespace TempCleaner
                 app.Recount();
             };
             // shown only when a new version is out
-            updBtn = UI.Button(this, "", 16, 0, W - 32, 34, false);
+            updBtn = UI.Button(this, "", 16, 0, W - 32, 40, false);
             updBtn.Font = UI.F(9.5f, FontStyle.Bold); updBtn.BackColor = UI.Field; updBtn.ForeColor = UI.Accent;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.Visible = false;
             updBtn.Click += (o, e) => app.InstallUpdate();
@@ -916,40 +924,26 @@ namespace TempCleaner
         readonly List<Control> loading = new List<Control>();
         void ClearLoading() { foreach (var c in loading) c.Dispose(); loading.Clear(); }
 
-        // First open: the scan has not finished yet. Show the layout with skeleton bars instead of "…" and an empty list.
+        // First open: the scan has not finished yet. Same layout as the real panel (no jump), sizes are placeholders.
         public void RenderLoading()
         {
-            ClearLoading();
-            big.Text = ""; sub.Text = L.S("junk"); state.Text = ""; dot.ForeColor = UI.Dim; btn.Enabled = false;
-            barFg.Width = 0;
-            loading.Add(Skel.Add(this, 21, 48, 150, 34));          // the big number
-            loading.Add(Skel.Add(this, 36, 134, 130, 14));         // level text
-            foreach (Control ctl in card.Controls.Cast<Control>().ToList()) ctl.Dispose();
-            int y = 10;
-            for (int i = 0; i < 7; i++)
-            {
-                loading.Add(Skel.Add(card, 14, y + 5, 120 + (i * 37) % 60, 12));
-                loading.Add(Skel.Add(card, W - 32 - 14 - 52, y + 5, 52, 12));
-                y += 25;
-            }
-            card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, UI.R);
-            note.Text = ""; disk.Text = ""; cs2.Visible = false;
-            btn.Top = card.Bottom + 10; last.Text = "";
-            Relayout();
+            Render(Cleaner.Keys(app.S).Select(k => new KeyValuePair<string, long>(k, -1)).ToList());
         }
 
         public void Render(List<KeyValuePair<string, long>> rep)
         {
             ClearLoading();
-            long total = rep.Sum(x => x.Value);
+            bool ph = rep.Any(x => x.Value < 0); // placeholders instead of sizes while the scan runs
+            long total = ph ? 0 : rep.Sum(x => x.Value);
             Color c = Level.Of(total);
-            big.Text = L.Size(total);
+            big.Text = ph ? "" : L.Size(total);
+            if (ph) { loading.Add(Skel.Add(this, 21, 48, 150, 34)); loading.Add(Skel.Add(this, 36, 134, 130, 14)); }
             sub.Text = L.S("junk");
             // fill gets the same rounded ends as the track; at least one dot wide when there is anything to clean
-            barFg.BackColor = c; barFg.Width = total > 0 ? Math.Max(barFg.Height, (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width)) : 0;
+            barFg.BackColor = Color.FromArgb(146, 154, 165); barFg.Width = total > 0 ? Math.Max(barFg.Height, (int)(Math.Min(1.0, total / (2048.0 * 1048576)) * barBg.Width)) : 0;
             if (barFg.Width > 0) { var oldRegion = barFg.Region; UI.Round(barFg, UI.R); if (oldRegion != null) oldRegion.Dispose(); }
-            dot.ForeColor = c; state.Text = Level.Text(total);
-            btn.Text = L.S("clean"); btn.Enabled = total > 0;
+            dot.ForeColor = ph ? UI.Dim : c; state.Text = ph ? "" : Level.Text(total);
+            btn.Text = L.S("clean"); btn.Enabled = !ph && total > 0;
             gear.Label = L.S("m_settings");
 
             foreach (Control ctl in card.Controls.Cast<Control>().ToList()) ctl.Dispose();
@@ -957,7 +951,8 @@ namespace TempCleaner
             foreach (var kv in rep)
             {
                 UI.Label(card, L.S(kv.Key), 14, y, W - 32 - 14 - 72, 22, UI.F(9.5f), UI.Text);
-                UI.Label(card, L.Size(kv.Value), W - 32 - 14 - 72, y, 72, 22, UI.F(9.5f), UI.Muted, ContentAlignment.MiddleRight);
+                if (kv.Value < 0) loading.Add(Skel.Add(card, W - 32 - 14 - 52, y + 5, 52, 12));
+                else UI.Label(card, L.Size(kv.Value), W - 32 - 14 - 72, y, 72, 22, UI.F(9.5f), UI.Muted, ContentAlignment.MiddleRight);
                 y += 25;
             }
             card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, UI.R);
@@ -1433,18 +1428,18 @@ namespace TempCleaner
             int unit = minutes > 0 && minutes % 1440 == 0 ? 2 : minutes > 0 && minutes % 60 == 0 ? 1 : 0;
 
             var host = new RoundPanel { BackColor = Field, Cursor = Cursors.IBeam };
-            host.SetBounds(In, y + 22, 70, 30); card.Controls.Add(host); UI.Round(host, UI.R);
+            host.SetBounds(In, y + 22, 70, 40); card.Controls.Add(host); UI.Round(host, UI.R);
             var box = new TextBox
             {
                 BorderStyle = BorderStyle.None, BackColor = Field, ForeColor = UI.Text, Font = UI.F(11, FontStyle.Bold),
                 TextAlign = HorizontalAlignment.Center, MaxLength = 4, Text = (minutes / UnitMinutes[unit]).ToString()
             };
-            box.SetBounds(6, 5, 58, 22); host.Controls.Add(box);
+            box.SetBounds(6, 9, 58, 22); host.Controls.Add(box);
             box.KeyPress += (o, e) => { if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true; };
             host.Click += (o, e) => box.Focus();
 
             var seg = new Segmented(new[] { L.S("u_min_s"), L.S("u_hour_s"), L.S("u_day_s") }, unit);
-            seg.SetBounds(In + 80, y + 22, ColW - 2 * In - 80, 30); card.Controls.Add(seg);
+            seg.SetBounds(In + 80, y + 22, ColW - 2 * In - 80, 40); card.Controls.Add(seg);
             if (group != null) group.AddRange(new Control[] { lbl, host, box, seg });
             return () =>
             {
@@ -1466,11 +1461,11 @@ namespace TempCleaner
             UI.Label(this, L.S("setup_hint"), Pad, 44, 900, 20, UI.F(9), UI.Muted);
             UI.Label(this, L.S("safe_line"), Pad, 64, 900, 20, UI.F(9), UI.Muted);
 
-            const int Period = 56; // label + field row
-            var lang = Card(Head + 32 + In, "s_lang");
+            const int Period = 66; // label + field row
+            var lang = Card(Head + 40 + In, "s_lang");
             string[] codes = { "auto", "en", "ru", "uk" };
             var langSeg = new Segmented(new[] { L.S("s_auto"), "EN", "RU", "UK" }, Array.IndexOf(codes, s.Lang));
-            langSeg.SetBounds(In, Head, ColW - 2 * In, 32); lang.Controls.Add(langSeg);
+            langSeg.SetBounds(In, Head, ColW - 2 * In, 40); lang.Controls.Add(langSeg);
             langSeg.Changed += () => { s.Lang = codes[langSeg.Selected]; L.Apply(s); BeginInvoke((Action)Build); };
 
             var chk = Card(Head + 2 * Period + 20 + In, "s_check");
@@ -1511,7 +1506,7 @@ namespace TempCleaner
             var cNot = ToggleRow(view, "s_notify", s.Notify, Head + 2 * Row);
             var cAuto = ToggleRow(view, "s_autostart", s.Autostart, Head + 3 * Row);
 
-            int rowH = Head + Row + 2 + 30 + 8 + 20 + In; // toggle row, status + button, link
+            int rowH = Head + Row + 2 + 40 + 8 + 20 + In; // toggle row, status + button, link
             // About: in the footer left of the buttons, wraps to the width Arrange gives it
             about = new FlowLayoutPanel { AutoSize = true, BackColor = UI.Bg, Margin = Padding.Empty }; Controls.Add(about);
             Func<string, float, Color, Label> line = (t, size, c) =>
@@ -1528,13 +1523,13 @@ namespace TempCleaner
 
             var upd = Card(rowH, "s_updates");
             var cUpd = ToggleRow(upd, "s_upd_auto", s.CheckUpdates, Head);
-            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + Row + 2, ColW - 2 * In - 148, 30, UI.F(9), UI.Muted);
+            var updStatus = UI.Label(upd, "v" + Program.Version, In, Head + Row + 2, ColW - 2 * In - 148, 40, UI.F(9), UI.Muted);
             // same look as the number fields and segments next to it
-            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + Row + 2, 140, 30, false);
+            var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + Row + 2, 140, 40, false);
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(40, 43, 49);
             UI.Round(updBtn, UI.R);
-            Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + Row + 2 + 30 + 8);
+            Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + Row + 2 + 40 + 8);
             UpdateInfo found = null;
             updBtn.Click += async (o, e) =>
             {
@@ -1555,12 +1550,12 @@ namespace TempCleaner
             };
 
             // Optional cards: Counter-Strike 2 (when Steam has CS2) and Apps (when Discord is installed)
-            int extraH = Head + 54 + 30 + In; // three lines of text, then one row of controls
+            int extraH = Head + 54 + 40 + In; // three lines of text, then one row of controls
             Toggle cCs2 = null;
             bool hasCs2 = Cs2.BuildId() != null, hasDiscord = Apps.DiscordSettingsFiles().Count > 0;
             Func<Control, string, int, Button> smallBtn = (parent, text, y) =>
             {
-                var b = UI.Button(parent, text, ColW - In - 170, y, 170, 30, false);
+                var b = UI.Button(parent, text, ColW - In - 170, y, 170, 40, false);
                 b.Font = UI.F(9); b.BackColor = Field; b.ForeColor = UI.Text;
                 b.FlatAppearance.MouseOverBackColor = UI.Sel; b.FlatAppearance.MouseDownBackColor = Color.FromArgb(40, 43, 49);
                 UI.Round(b, UI.R); return b;
@@ -1570,8 +1565,8 @@ namespace TempCleaner
                 var cs = Card(extraH, "s_cs2");
                 UI.Label(cs, L.S("cs2_hint"), In, Head, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
                 cCs2 = new Toggle { Checked = s.Cs2Remind };
-                cCs2.Location = new Point(In, Head + 58); cs.Controls.Add(cCs2);
-                UI.Label(cs, L.S("cs2_remind_short"), In + 50, Head + 56, 120, 26, UI.F(9), UI.Text);
+                cCs2.Location = new Point(In, Head + 54 + (40 - cCs2.Height) / 2); cs.Controls.Add(cCs2);
+                UI.Label(cs, L.S("cs2_remind_short"), In + 50, Head + 54, 120, 40, UI.F(9), UI.Text);
                 var rb = smallBtn(cs, L.S("cs2_reset"), Head + 54);
                 rb.Click += (o, e) => Cs2.ResetWithConfirm(this, s);
             }
@@ -1580,7 +1575,7 @@ namespace TempCleaner
                 var ap = Card(extraH, "s_apps");
                 UI.Label(ap, L.S("app_discord"), In, Head, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
                 var db = smallBtn(ap, "", Head + 54);
-                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 54, db.Width, 30, UI.F(9), UI.Muted, ContentAlignment.MiddleCenter);
+                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 54, db.Width, 40, UI.F(9), UI.Muted, ContentAlignment.MiddleCenter);
                 Action syncDb = () =>
                 {
                     bool on = Apps.DiscordOptimized(), ours = Apps.DiscordChangedByUs();
@@ -1601,8 +1596,8 @@ namespace TempCleaner
             }
 
             // footer, placed by Arrange
-            var ok = okBtn = UI.Button(this, L.S(setup ? "install" : "save"), 0, 0, 180, 40, true);
-            var cancel = cancelBtn = UI.Button(this, L.S("cancel"), 0, 0, 140, 40, false);
+            var ok = okBtn = UI.Button(this, L.S(setup ? "install" : "save"), 0, 0, 160, 40, true);
+            var cancel = cancelBtn = UI.Button(this, L.S("cancel"), 0, 0, 160, 40, false);
             Arrange((IsHandleCreated ? Screen.FromControl(this) : Screen.FromPoint(Cursor.Position)).WorkingArea);
             AcceptButton = ok; CancelButton = cancel;
             cancel.Click += (o, e) => Close();

@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-21
 
 - Look: one graphite palette, neutral "on" switches (no green or blue text, blue only on the main action), settings rows are 40 px high and flow into at most 3 columns, the big logo is gone from the settings header
 - Placeholders instead of "…" and empty lists: the panel opens at once with skeleton bars and fills in when the scan ends; in Settings the update check and the Discord state show a placeholder while they are being found out

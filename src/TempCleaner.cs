@@ -755,10 +755,10 @@ namespace TempCleaner
     // ---------------- look & feel ----------------
     static class UI
     {
-        public static readonly Color Bg = Color.FromArgb(32, 32, 32), Card = Color.FromArgb(43, 43, 43), Text = Color.FromArgb(226, 226, 226),
-            Muted = Color.FromArgb(176, 176, 176), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(52, 170, 235),
-            Soft = Color.FromArgb(84, 124, 148), Sel = Color.FromArgb(78, 78, 78), // calm "on" state; bright Accent only on the main action
-            Dim = Color.FromArgb(160, 160, 160); // inactive text: still at least 4.5:1 on cards and fields
+        public static readonly Color Bg = Color.FromArgb(23, 24, 28), Card = Color.FromArgb(30, 33, 38), Text = Color.FromArgb(228, 231, 235),
+            Muted = Color.FromArgb(154, 160, 170), Accent = Color.FromArgb(76, 194, 255), AccentHover = Color.FromArgb(110, 207, 255), AccentDown = Color.FromArgb(52, 170, 235),
+            Soft = Color.FromArgb(122, 132, 148), Sel = Color.FromArgb(58, 63, 71), // calm "on" state; bright Accent only on the main action
+            Dim = Color.FromArgb(133, 141, 152), Field = Color.FromArgb(48, 52, 58), SkelA = Color.FromArgb(42, 46, 53), SkelB = Color.FromArgb(52, 57, 65); // inactive text: still at least 4.5:1 on cards and fields
 
         public static Font F(float size, FontStyle st = FontStyle.Regular) { return new Font("Segoe UI", size, st); }
 
@@ -794,10 +794,10 @@ namespace TempCleaner
         {
             var b = new RoundButton { Text = text, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = F(10, primary ? FontStyle.Bold : FontStyle.Regular) };
             b.FlatAppearance.BorderSize = 0;
-            b.BackColor = primary ? Accent : Color.FromArgb(60, 60, 60);
+            b.BackColor = primary ? Accent : UI.Field;
             b.ForeColor = primary ? Color.Black : Text;
-            b.FlatAppearance.MouseOverBackColor = primary ? AccentHover : Color.FromArgb(75, 75, 75);
-            b.FlatAppearance.MouseDownBackColor = primary ? AccentDown : Color.FromArgb(50, 50, 50);
+            b.FlatAppearance.MouseOverBackColor = primary ? AccentHover : UI.Sel;
+            b.FlatAppearance.MouseDownBackColor = primary ? AccentDown : Color.FromArgb(40, 43, 49);
             b.SetBounds(x, y, w, h); parent.Controls.Add(b); Round(b, R); return b;
         }
 
@@ -822,7 +822,7 @@ namespace TempCleaner
                 {
                     g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.DrawImage(BaseIcon, 0, 0, 32, 32);
-                    using (var dark = new SolidBrush(Color.FromArgb(32, 32, 32))) g.FillEllipse(dark, 17, 17, 15, 15);
+                    using (var dark = new SolidBrush(UI.Bg)) g.FillEllipse(dark, 17, 17, 15, 15);
                     using (var st = new SolidBrush(status)) g.FillEllipse(st, 19, 19, 11, 11);
                 }
                 IntPtr h = b.GetHicon();
@@ -852,7 +852,7 @@ namespace TempCleaner
                 Relayout();
             }
             update = u;
-            if (u == null) { ver.Text = L.S("m_log"); ver.ForeColor = Color.FromArgb(150, 188, 210); ver.Cursor = Cursors.Hand; return; }
+            if (u == null) { ver.Text = L.S("m_log"); ver.ForeColor = UI.Muted; ver.Cursor = Cursors.Hand; return; }
             ver.Text = (blinkOn ? "● " : "○ ") + "v" + u.Version; // the full "Update to" button is right above
             ver.ForeColor = blinkOn ? UI.Accent : UI.Text; ver.Cursor = Cursors.Hand;
         }
@@ -874,7 +874,7 @@ namespace TempCleaner
             big = UI.Label(this, "…", 18, 40, 300, 52, UI.F(26, FontStyle.Bold), UI.Text);
             sub = UI.Label(this, "", 21, 90, 300, 20, UI.F(9.5f), UI.Muted);
 
-            barBg = new RoundPanel { BackColor = Color.FromArgb(60, 60, 60) };
+            barBg = new RoundPanel { BackColor = UI.Field };
             barBg.SetBounds(20, 118, W - 40, 8); Controls.Add(barBg); UI.Round(barBg, UI.R);
             barFg = new RoundPanel(); barFg.SetBounds(0, 0, 0, 8); barBg.Controls.Add(barFg);
             dot = UI.Label(this, "●", 18, 130, 16, 22, UI.F(10), UI.Muted);
@@ -884,7 +884,7 @@ namespace TempCleaner
             Controls.Add(card);
             note = UI.Label(this, "", 20, 0, W - 40, 18, UI.F(8.5f), UI.Muted);
             disk = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), UI.Muted);
-            cs2 = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), Color.FromArgb(150, 188, 210));
+            cs2 = UI.Label(this, "", 20, 0, W - 40, 20, UI.F(9), UI.Muted);
             cs2.Cursor = Cursors.Hand; cs2.Visible = false;
             cs2.Click += (o, e) => app.ResetCs2Cache();
             btn = UI.Button(this, L.S("clean"), 16, 0, W - 32, 38, true);
@@ -901,20 +901,46 @@ namespace TempCleaner
             };
             // shown only when a new version is out
             updBtn = UI.Button(this, "", 16, 0, W - 32, 34, false);
-            updBtn.Font = UI.F(9.5f, FontStyle.Bold); updBtn.BackColor = Color.FromArgb(55, 55, 55); updBtn.ForeColor = UI.Accent;
+            updBtn.Font = UI.F(9.5f, FontStyle.Bold); updBtn.BackColor = UI.Field; updBtn.ForeColor = UI.Accent;
             updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.Visible = false;
             updBtn.Click += (o, e) => app.InstallUpdate();
             last = UI.Label(this, "", 16, 0, W - 32 - 80, 18, UI.F(8.5f), UI.Muted);
             // version in the footer, like GitHub; turns into a blinking "update" link when a new release exists
-            ver = UI.Label(this, L.S("m_log"), W - 16 - 80, 0, 80, 18, UI.F(8.5f), Color.FromArgb(150, 188, 210), ContentAlignment.MiddleRight);
+            ver = UI.Label(this, L.S("m_log"), W - 16 - 80, 0, 80, 18, UI.F(8.5f), UI.Muted, ContentAlignment.MiddleRight);
             ver.Cursor = Cursors.Hand;
             ver.Click += (o, e) => { if (update != null) app.InstallUpdate(); else { Hide(); Cleaner.OpenLog(); } };
             Deactivate += (o, e) => Hide();
             KeyDown += (o, e) => { if (e.KeyCode == Keys.Escape) Hide(); };
         }
 
+        readonly List<Control> loading = new List<Control>();
+        void ClearLoading() { foreach (var c in loading) c.Dispose(); loading.Clear(); }
+
+        // First open: the scan has not finished yet. Show the layout with skeleton bars instead of "…" and an empty list.
+        public void RenderLoading()
+        {
+            ClearLoading();
+            big.Text = ""; sub.Text = L.S("junk"); state.Text = ""; dot.ForeColor = UI.Dim; btn.Enabled = false;
+            barFg.Width = 0;
+            loading.Add(Skel.Add(this, 21, 48, 150, 34));          // the big number
+            loading.Add(Skel.Add(this, 36, 134, 130, 14));         // level text
+            foreach (Control ctl in card.Controls.Cast<Control>().ToList()) ctl.Dispose();
+            int y = 10;
+            for (int i = 0; i < 7; i++)
+            {
+                loading.Add(Skel.Add(card, 14, y + 5, 120 + (i * 37) % 60, 12));
+                loading.Add(Skel.Add(card, W - 32 - 14 - 52, y + 5, 52, 12));
+                y += 25;
+            }
+            card.SetBounds(16, 162, W - 32, y + 8); UI.Round(card, UI.R);
+            note.Text = ""; disk.Text = ""; cs2.Visible = false;
+            btn.Top = card.Bottom + 10; last.Text = "";
+            Relayout();
+        }
+
         public void Render(List<KeyValuePair<string, long>> rep)
         {
+            ClearLoading();
             long total = rep.Sum(x => x.Value);
             Color c = Level.Of(total);
             big.Text = L.Size(total);
@@ -1149,6 +1175,31 @@ namespace TempCleaner
     // ---------------- modern controls for the settings window ----------------
 
     // Panel with smooth rounded corners (UI.R): BackColor is the fill, the corners show the parent
+    // Placeholder bar shown where data is still being collected (space is held, nothing jumps). One shared 450 ms pulse.
+    class Skel : Control
+    {
+        static readonly List<Skel> live = new List<Skel>();
+        static readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer { Interval = 450 };
+        static bool phase;
+        static Skel() { pulse.Tick += (o, e) => { phase = !phase; foreach (var k in live) k.Invalidate(); }; }
+        public Skel() { SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true); TabStop = false; }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); live.Add(this); pulse.Start(); }
+        protected override void OnHandleDestroyed(EventArgs e) { live.Remove(this); if (live.Count == 0) pulse.Stop(); base.OnHandleDestroyed(e); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Parent != null ? Parent.BackColor : UI.Bg);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            int r = Math.Min(4, Height / 2), d = r * 2, w = Width - 1, h = Height - 1;
+            using (var p = new GraphicsPath())
+            using (var b = new SolidBrush(phase ? UI.SkelB : UI.SkelA))
+            {
+                p.AddArc(0, 0, d, d, 180, 90); p.AddArc(w - d, 0, d, d, 270, 90); p.AddArc(w - d, h - d, d, d, 0, 90); p.AddArc(0, h - d, d, d, 90, 90); p.CloseFigure();
+                e.Graphics.FillPath(b, p);
+            }
+        }
+        public static Skel Add(Control parent, int x, int y, int w, int h) { var k = new Skel(); k.SetBounds(x, y, w, h); parent.Controls.Add(k); k.BringToFront(); return k; }
+    }
+
     class RoundPanel : System.Windows.Forms.Panel
     {
         public RoundPanel() { SetStyle(ControlStyles.ResizeRedraw | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); }
@@ -1171,7 +1222,7 @@ namespace TempCleaner
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.Clear(Parent != null ? Parent.BackColor : UI.Bg); g.SmoothingMode = SmoothingMode.AntiAlias;
-            Color fill = !Enabled ? Color.FromArgb(60, 60, 60) // inactive: grey with UI.Muted text (5:1), whatever the normal colour
+            Color fill = !Enabled ? UI.Field // inactive: grey with UI.Muted text (5:1), whatever the normal colour
                 : down && !FlatAppearance.MouseDownBackColor.IsEmpty ? FlatAppearance.MouseDownBackColor
                 : hover && !FlatAppearance.MouseOverBackColor.IsEmpty ? FlatAppearance.MouseOverBackColor : BackColor;
             using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R)) using (var b = new SolidBrush(fill)) g.FillPath(b, p);
@@ -1303,7 +1354,7 @@ namespace TempCleaner
         {
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var bg = RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R))
-            using (var b = new SolidBrush(Color.FromArgb(55, 55, 55))) g.FillPath(b, bg);
+            using (var b = new SolidBrush(UI.Field)) g.FillPath(b, bg);
             float w = (float)Width / items.Length;
             for (int i = 0; i < items.Length; i++)
             {
@@ -1331,8 +1382,8 @@ namespace TempCleaner
         readonly bool setup;
         public bool Done;
         static readonly int[] UnitMinutes = { 1, 60, 1440 };
-        static readonly Color Field = Color.FromArgb(55, 55, 55);
-        const int ColW = 360, Gap = 12, Pad = 20, In = 14, Row = 32, Head = 40; // one spacing scale for the whole window
+        static readonly Color Field = UI.Field;
+        const int ColW = 360, Gap = 12, Pad = 20, In = 14, Row = 40, Head = 40; // one spacing scale for the whole window
         const int BodyTop = 92; // header above the cards; "About" and the buttons below them
         List<Control> cards = new List<Control>();
         System.Windows.Forms.Panel body;
@@ -1361,15 +1412,15 @@ namespace TempCleaner
 
         Toggle ToggleRow(Control card, string key, bool val, int y)
         {
-            UI.Label(card, L.S(key), In, y, ColW - 80, 26, UI.F(9.5f), UI.Text);
+            UI.Label(card, L.S(key), In, y, ColW - 80, Row, UI.F(9.5f), UI.Text);
             var t = new Toggle { Checked = val };
-            t.Location = new Point(ColW - In - t.Width, y + 2); card.Controls.Add(t);
+            t.Location = new Point(ColW - In - t.Width, y + (Row - t.Height) / 2); card.Controls.Add(t);
             return t;
         }
 
         LinkLabel Link(Control parent, string text, string url, int x, int y)
         {
-            var l = new LinkLabel { Text = text, AutoSize = true, Font = UI.F(9.5f), LinkColor = Color.FromArgb(150, 188, 210), ActiveLinkColor = UI.Accent, LinkBehavior = LinkBehavior.HoverUnderline, BackColor = Color.Transparent };
+            var l = new LinkLabel { Text = text, AutoSize = true, Font = UI.F(9.5f), LinkColor = UI.Muted, ActiveLinkColor = UI.Accent, LinkBehavior = LinkBehavior.HoverUnderline, BackColor = Color.Transparent };
             l.Location = new Point(x, y); parent.Controls.Add(l);
             l.LinkClicked += (o, e) => { try { Process.Start(url); } catch { } };
             return l;
@@ -1411,11 +1462,9 @@ namespace TempCleaner
             body = new System.Windows.Forms.Panel { BackColor = UI.Bg }; Controls.Add(body);
 
             // header
-            var logo = new PictureBox { Image = UI.BaseIcon, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent };
-            logo.SetBounds(Pad, 18, 44, 44); Controls.Add(logo);
-            UI.Label(this, L.S(setup ? "setup_head" : "set_head"), Pad + 56, 16, 600, 28, UI.F(15, FontStyle.Bold), UI.Text);
-            UI.Label(this, L.S("setup_hint"), Pad + 57, 44, 900, 20, UI.F(9), UI.Muted);
-            UI.Label(this, L.S("safe_line"), Pad + 57, 64, 900, 20, UI.F(9), Color.FromArgb(120, 200, 140));
+            UI.Label(this, L.S(setup ? "setup_head" : "set_head"), Pad, 16, 600, 28, UI.F(15, FontStyle.Bold), UI.Text);
+            UI.Label(this, L.S("setup_hint"), Pad, 44, 900, 20, UI.F(9), UI.Muted);
+            UI.Label(this, L.S("safe_line"), Pad, 64, 900, 20, UI.F(9), UI.Muted);
 
             const int Period = 56; // label + field row
             var lang = Card(Head + 32 + In, "s_lang");
@@ -1483,7 +1532,7 @@ namespace TempCleaner
             // same look as the number fields and segments next to it
             var updBtn = UI.Button(upd, L.S("upd_check"), ColW - In - 140, Head + Row + 2, 140, 30, false);
             updBtn.Font = UI.F(9); updBtn.BackColor = Field; updBtn.ForeColor = UI.Text;
-            updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
+            updBtn.FlatAppearance.MouseOverBackColor = UI.Sel; updBtn.FlatAppearance.MouseDownBackColor = Color.FromArgb(40, 43, 49);
             UI.Round(updBtn, UI.R);
             Link(upd, L.S("changes"), "https://github.com/" + Updater.Repo + "/releases", In - 3, Head + Row + 2 + 30 + 8);
             UpdateInfo found = null;
@@ -1496,9 +1545,10 @@ namespace TempCleaner
                     catch { updStatus.Text = L.S("upd_fail"); updBtn.Enabled = true; }
                     return;
                 }
-                updBtn.Enabled = false; updStatus.Text = L.S("upd_checking");
+                updBtn.Enabled = false; updStatus.Text = "";
+                var sk = Skel.Add(upd, updStatus.Left, updStatus.Top + 8, 120, 14);
                 var u = await Task.Run(() => Updater.Latest());
-                updBtn.Enabled = true;
+                sk.Dispose(); updBtn.Enabled = true;
                 if (u == null) updStatus.Text = L.S("upd_fail");
                 else if (!Updater.IsNewer(u.Version)) updStatus.Text = L.S("upd_latest", Program.Version);
                 else { found = u; updStatus.Text = L.S("upd_avail", u.Version); updStatus.ForeColor = UI.Text; updBtn.Text = L.S("upd_install", u.Version); }
@@ -1512,7 +1562,7 @@ namespace TempCleaner
             {
                 var b = UI.Button(parent, text, ColW - In - 170, y, 170, 30, false);
                 b.Font = UI.F(9); b.BackColor = Field; b.ForeColor = UI.Text;
-                b.FlatAppearance.MouseOverBackColor = UI.Sel; b.FlatAppearance.MouseDownBackColor = Color.FromArgb(48, 48, 48);
+                b.FlatAppearance.MouseOverBackColor = UI.Sel; b.FlatAppearance.MouseDownBackColor = Color.FromArgb(40, 43, 49);
                 UI.Round(b, UI.R); return b;
             };
             if (hasCs2)
@@ -1530,14 +1580,18 @@ namespace TempCleaner
                 var ap = Card(extraH, "s_apps");
                 UI.Label(ap, L.S("app_discord"), In, Head, ColW - 2 * In, 52, UI.F(8.5f), UI.Muted, ContentAlignment.TopLeft);
                 var db = smallBtn(ap, "", Head + 54);
-                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 54, db.Width, 30, UI.F(9), Color.FromArgb(120, 200, 140), ContentAlignment.MiddleCenter);
+                var dState = UI.Label(ap, "✓ " + L.S("app_done"), db.Left, Head + 54, db.Width, 30, UI.F(9), UI.Muted, ContentAlignment.MiddleCenter);
                 Action syncDb = () =>
                 {
                     bool on = Apps.DiscordOptimized(), ours = Apps.DiscordChangedByUs();
                     db.Text = L.S(!on ? "app_fix" : ours ? "app_undo" : "app_done");
                     db.Visible = !on || ours; dState.Visible = !db.Visible;
                 };
-                syncDb();
+                // reading Discord's settings files is disk work: show a placeholder, fill in when known
+                db.Visible = false; dState.Visible = false;
+                var dsk = Skel.Add(ap, db.Left, db.Top + 8, db.Width - 30, 14);
+                EventHandler load = (o, e) => Task.Run(() => new[] { Apps.DiscordOptimized(), Apps.DiscordChangedByUs() }).ContinueWith(t => { if (!IsDisposed) BeginInvoke((Action)(() => { dsk.Dispose(); if (!t.IsFaulted) syncDb(); else dState.Visible = true; })); });
+                if (IsHandleCreated) load(null, null); else HandleCreated += load; // BeginInvoke needs the window handle
                 db.Click += (o, e) =>
                 {
                     if (Apps.DiscordRunning) { MessageBox.Show(this, L.S("app_close_discord"), "TempCleaner", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -1574,7 +1628,7 @@ namespace TempCleaner
         {
             Size chrome = SizeFromClientSize(Size.Empty);
             int maxW = wa.Width - chrome.Width, maxH = wa.Height - chrome.Height, sb = SystemInformation.VerticalScrollBarWidth;
-            int cols = Math.Max(1, Math.Min(4, (maxW - 2 * Pad + Gap) / (ColW + Gap))), contentH, bodyH, foot;
+            int cols = Math.Max(1, Math.Min(3, (maxW - 2 * Pad + Gap) / (ColW + Gap))), contentH, bodyH, foot;
             while (true)
             {
                 // "About" takes the footer width left of the buttons and wraps into as many lines as it needs
@@ -1729,7 +1783,8 @@ namespace TempCleaner
             var first = new System.Windows.Forms.Timer { Interval = 20000 }; // first update check shortly after start, not during boot
             first.Tick += (o, e) => { first.Stop(); CheckUpdate(); };
             first.Start();
-            Recount(show);
+            if (show) { panel.RenderLoading(); panel.ShowNearClock(); } // open at once with skeletons; the numbers arrive when the scan ends
+            if (!(show && Program.SkelPreview)) Recount(); // --skel: keep the loading state for a screenshot
             var t = new System.Windows.Forms.Timer { Interval = 4000 };
             t.Tick += (o, e) => { t.Stop(); PromoteTrayIcon(); };
             t.Start();
@@ -1769,7 +1824,7 @@ namespace TempCleaner
         public void TogglePanel()
         {
             if (panel.Visible) { panel.Hide(); return; }
-            panel.Render(rep);
+            if (rep.Count == 0) panel.RenderLoading(); else panel.Render(rep);
             panel.ShowNearClock();
             Recount();
             CheckUpdate(TimeSpan.FromHours(1));
@@ -1840,6 +1895,7 @@ namespace TempCleaner
     static class Program
     {
         public const string Version = "1.0.14";
+        public static bool SkelPreview;
 
         [STAThread]
         static void Main(string[] args)
@@ -1851,6 +1907,7 @@ namespace TempCleaner
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var a = new HashSet<string>(args.Select(x => x.ToLowerInvariant()));
+            SkelPreview = a.Contains("--skel");
 
             if (a.Contains("--uninstall")) { Setup.Uninstall(); return; }
             if (a.Contains("--update"))    // started by the updater from %TEMP%: install over the old copy, keep settings, restart
@@ -1871,6 +1928,7 @@ namespace TempCleaner
 
             Settings s = Settings.Load();
             L.Apply(s);
+            if (a.Contains("--settings")) { using (var f0 = new SettingsForm(s, false)) f0.ShowDialog(); return; } // preview of the settings window (does not touch the running copy)
             if (a.Contains("--thanks")) { using (var t = new ThanksForm(s.TaskbarWidget)) t.ShowDialog(); return; } // preview of the after-install window
 
             // first run from a download folder = setup wizard

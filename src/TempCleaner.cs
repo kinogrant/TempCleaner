@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 
 namespace TempCleaner
 {
@@ -678,6 +678,8 @@ namespace TempCleaner
             double mb = bytes / 1048576.0;
             return mb >= 1024 ? Color.FromArgb(240, 130, 50) : mb >= 300 ? Color.FromArgb(250, 190, 60) : Color.FromArgb(70, 200, 120);
         }
+        // The dot on the tray icon and the widget is a reminder: nothing to remind about below the yellow level
+        public static bool Dot(long bytes) { return bytes >= 300L * 1048576; }
         public static string Text(long bytes)
         {
             double mb = bytes / 1048576.0;
@@ -821,8 +823,8 @@ namespace TempCleaner
         }
 
         [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
-        // App icon + status dot in the bottom-right corner
-        public static Icon TrayIcon(Color status)
+        // App icon; from the yellow level up also a status dot in the bottom-right corner
+        public static Icon TrayIcon(long total)
         {
             using (var b = new Bitmap(32, 32))
             {
@@ -830,8 +832,11 @@ namespace TempCleaner
                 {
                     g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.DrawImage(BaseIcon, 0, 0, 32, 32);
-                    using (var dark = new SolidBrush(UI.Bg)) g.FillEllipse(dark, 17, 17, 15, 15);
-                    using (var st = new SolidBrush(status)) g.FillEllipse(st, 19, 19, 11, 11);
+                    if (Level.Dot(total))
+                    {
+                        using (var dark = new SolidBrush(UI.Bg)) g.FillEllipse(dark, 17, 17, 15, 15);
+                        using (var st = new SolidBrush(Level.Of(total))) g.FillEllipse(st, 19, 19, 11, 11);
+                    }
                 }
                 IntPtr h = b.GetHicon();
                 Icon ic = (Icon)Icon.FromHandle(h).Clone();
@@ -1028,6 +1033,7 @@ namespace TempCleaner
 
         string line1 = "…", line2 = "";
         Color status = Color.Gray;
+        bool dot;
         IntPtr tray;
         readonly System.Windows.Forms.Timer pos = new System.Windows.Forms.Timer { Interval = 2000 };
 
@@ -1100,7 +1106,7 @@ namespace TempCleaner
         bool updDot;
         public void SetData(long total)
         {
-            status = Level.Of(total); line1 = L.Size(total); line2 = Level.Text(total);
+            status = Level.Of(total); dot = Level.Dot(total); line1 = L.Size(total); line2 = Level.Text(total);
             FitWidth(); Invalidate();
         }
         public void SetUpdate(bool dotOn) { if (updDot != dotOn) { updDot = dotOn; Invalidate(); } }
@@ -1155,8 +1161,11 @@ namespace TempCleaner
                 using (var p = Segmented.RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), UI.R))
                 using (var hb = new SolidBrush(Color.FromArgb(28, 255, 255, 255))) g.FillPath(hb, p);
             g.DrawImage(UI.BaseIcon, 4, 10, 20, 20);
-            using (var ring = new SolidBrush(BackColor)) g.FillEllipse(ring, 16, 22, 11, 11);
-            using (var st = new SolidBrush(status)) g.FillEllipse(st, 18, 24, 7, 7);
+            if (dot)
+            {
+                using (var ring = new SolidBrush(BackColor)) g.FillEllipse(ring, 16, 22, 11, 11);
+                using (var st = new SolidBrush(status)) g.FillEllipse(st, 18, 24, 7, 7);
+            }
             if (updDot) using (var ub = new SolidBrush(UI.Accent)) g.FillEllipse(ub, 1, 7, 7, 7); // blinking: update available
             using (var f1 = UI.F(9, FontStyle.Bold)) using (var f2 = UI.F(7.5f)) using (var b2 = new SolidBrush(Color.FromArgb(210, 210, 210)))
             {
@@ -1761,7 +1770,7 @@ namespace TempCleaner
             S = s;
             panel = new Panel(this);
             var force = panel.Handle; // create the window now: it marshals background results to the UI thread
-            icon.Icon = UI.TrayIcon(Level.Of(0)); icon.Text = "TempCleaner"; icon.Visible = true;
+            icon.Icon = UI.TrayIcon(0); icon.Text = "TempCleaner"; icon.Visible = true;
             BuildMenu();
             icon.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left && S.Popup) TogglePanel(); };
             ApplyWidget();
@@ -1855,7 +1864,7 @@ namespace TempCleaner
                 if (t.IsFaulted) return;
                 rep = t.Result;
                 long total = rep.Sum(x => x.Value);
-                var old = icon.Icon; icon.Icon = UI.TrayIcon(Level.Of(total)); if (old != null) old.Dispose();
+                var old = icon.Icon; icon.Icon = UI.TrayIcon(total); if (old != null) old.Dispose();
                 string tip = L.S("tip", L.Size(total), Level.Text(total).ToLower());
                 icon.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
                 if (bar != null) bar.SetData(total);
@@ -1889,7 +1898,7 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
         public static bool SkelPreview;
 
         [STAThread]

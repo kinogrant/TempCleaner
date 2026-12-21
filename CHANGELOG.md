@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## Unreleased
+
+- No status dot on the tray icon and the taskbar widget while there is little to clean (under 300 MB); the yellow and orange dots stay as a reminder
+
 ## 1.1.0 — 2026-12-21
 
 - Look: one graphite palette, neutral "on" switches (no green or blue text, blue only on the main action), settings rows are 40 px high and flow into at most 3 columns, the big logo is gone from the settings header

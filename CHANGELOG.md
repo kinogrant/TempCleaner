@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.0.14 — 2026-12-21
+
+- Crash fixed: turning the taskbar widget off, then exiting and clicking the icon showed an error window ("TaskbarWidget" already disposed). The widget's timer now stops with the widget, and turning the widget on again creates a new one
+- Any unexpected error is written to the log ("error | ...") instead of showing the .NET error window
+
 ## 1.0.13 — 2026-12-19
 
 - Readable everywhere (text contrast at least 4.5:1): the "Clean up" button keeps black text on blue while cleaning (was grey on blue), the pressed blue is lighter, inactive buttons are grey with light grey text, inactive unit switches, the schedule row when it is off and the low-disk warning are easier to read

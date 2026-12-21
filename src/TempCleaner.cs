@@ -21,10 +21,10 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("TempCleaner")]
 [assembly: AssemblyDescription("Free temp files cleaner for Windows")]
 [assembly: AssemblyCompany("Valerii Sudorgin")]
-[assembly: AssemblyVersion("1.0.13.0")]
+[assembly: AssemblyVersion("1.0.14.0")]
 // Targeting 4.8 makes HTTPS use the OS defaults (TLS 1.3 / 1.2 negotiated by Windows) instead of old protocols
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
-[assembly: AssemblyFileVersion("1.0.13.0")]
+[assembly: AssemblyFileVersion("1.0.14.0")]
 
 namespace TempCleaner
 {
@@ -448,7 +448,7 @@ namespace TempCleaner
             try
             {
                 Directory.CreateDirectory(Settings.Dir);
-                File.AppendAllText(LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " | " + msg + Environment.NewLine);
+                File.AppendAllText(LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " | " + msg.Replace("\r\n", " / ").Replace("\n", " / ") + Environment.NewLine);
             }
             catch { }
         }
@@ -1030,13 +1030,22 @@ namespace TempCleaner
             if (tray == IntPtr.Zero) return;
             // Windows 11 draws the taskbar with XAML composition that covers child windows,
             // so the widget is a small topmost window placed over the taskbar, left of the tray area.
+            if (IsDisposed) return;
             Show();
             Place();
             pos.Start();
         }
 
+        // The timer belongs to the widget: it must stop with it, or Place() would Show() a disposed form
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) { pos.Stop(); pos.Dispose(); }
+            base.Dispose(disposing);
+        }
+
         void Place()
         {
+            if (IsDisposed || Disposing) { pos.Stop(); return; }
             tray = FindWindow("Shell_TrayWnd", null); // explorer may restart
             if (tray == IntPtr.Zero) return;
             RECT tr, nr;
@@ -1736,14 +1745,25 @@ namespace TempCleaner
             m.Items.Add(L.S("m_log"), null, (o, e) => Cleaner.OpenLog());
             m.Items.Add(L.S("m_about"), null, (o, e) => OpenSettings());
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add(L.S("m_exit"), null, (o, e) => { icon.Visible = false; if (bar != null) bar.Close(); ExitThread(); });
+            m.Items.Add(L.S("m_exit"), null, (o, e) => { icon.Visible = false; CloseWidget(); ExitThread(); });
             icon.ContextMenuStrip = m;
+        }
+
+        void CloseWidget()
+        {
+            var b = bar; bar = null;
+            if (b != null && !b.IsDisposed) b.Close(); // Close() disposes the form and its position timer
         }
 
         void ApplyWidget()
         {
-            if (S.TaskbarWidget && bar == null) { bar = new TaskbarWidget(this); bar.Attach(); if (rep.Count > 0) bar.SetData(rep.Sum(x => x.Value)); }
-            else if (!S.TaskbarWidget && bar != null) { bar.Close(); bar = null; }
+            if (S.TaskbarWidget && (bar == null || bar.IsDisposed))
+            {
+                var w = new TaskbarWidget(this); bar = w; // always a fresh widget: a closed one cannot be shown again
+                w.FormClosed += (o, e) => { if (bar == w) bar = null; };
+                w.Attach(); if (rep.Count > 0) w.SetData(rep.Sum(x => x.Value));
+            }
+            else if (!S.TaskbarWidget) CloseWidget();
         }
 
         public void TogglePanel()
@@ -1819,11 +1839,15 @@ namespace TempCleaner
 
     static class Program
     {
-        public const string Version = "1.0.13";
+        public const string Version = "1.0.14";
 
         [STAThread]
         static void Main(string[] args)
         {
+            // a crash goes to the log, not to the .NET error dialog
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (o, e) => Cleaner.Log("error | " + e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (o, e) => Cleaner.Log("error | " + e.ExceptionObject);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var a = new HashSet<string>(args.Select(x => x.ToLowerInvariant()));

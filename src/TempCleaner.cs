@@ -1922,6 +1922,7 @@ namespace TempCleaner
             }
 
             Settings s = Settings.Load();
+            foreach (string arg in args) if (arg.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase)) s.Lang = arg.Substring(7).ToLowerInvariant(); // preview in another language (for screenshots); never saved unless you press Save
             L.Apply(s);
             if (a.Contains("--settings")) { using (var f0 = new SettingsForm(s, false)) f0.ShowDialog(); return; } // preview of the settings window (does not touch the running copy)
             if (a.Contains("--thanks")) { using (var t = new ThanksForm(s.TaskbarWidget)) t.ShowDialog(); return; } // preview of the after-install window

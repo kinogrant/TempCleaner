@@ -16,7 +16,7 @@
 - **Ничего лишнего** — без рекламы, телеметрии и прав администратора.
 
 <p align="center">
-  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Скачать TempCleaner</b></a> · <a href="https://sudorgin.net/ru/catalog/tempcleaner/">Страница программы</a> · <a href="#smartscreen-ru">SHA-256 и SmartScreen</a> · Windows 10/11 · MIT · RU / UK / EN
+  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Скачать TempCleaner</b></a> · <a href="https://sudorgin.net/ru/catalog/tempcleaner/">Страница программы</a> · <a href="https://sudorgin.net/ru/catalog/tempcleaner/#reviews">Оставить отзыв</a> · <a href="#smartscreen-ru">SHA-256 и SmartScreen</a> · Windows 10/11 · MIT · RU / UK / EN
 </p>
 
 <p align="center">
@@ -143,7 +143,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Отзывы, автор и лицензия
 
-Автор — **Валерий Судоргин**. [Страница программы](https://sudorgin.net/ru/catalog/tempcleaner/), [другие программы и плагины](https://sudorgin.net/ru/catalog/). Нашли ошибку или есть идея — [создайте issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) (можно по-русски) или напишите: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Об уязвимостях — см. [SECURITY.md](SECURITY.md). Изменения по версиям — в [CHANGELOG.md](CHANGELOG.md).
+Автор — **Валерий Судоргин**. [Страница программы](https://sudorgin.net/ru/catalog/tempcleaner/), [оставить отзыв](https://sudorgin.net/ru/catalog/tempcleaner/#reviews), [другие программы и плагины](https://sudorgin.net/ru/catalog/). Нашли ошибку или есть идея — [создайте issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) (можно по-русски) или напишите: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Об уязвимостях — см. [SECURITY.md](SECURITY.md). Изменения по версиям — в [CHANGELOG.md](CHANGELOG.md).
 
 [MIT](LICENSE) © 2026 Валерий Судоргин: код можно использовать, менять и распространять, сохраняя уведомление с именем автора.
 
@@ -163,7 +163,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 - **Nothing extra** — no ads, no telemetry, no admin rights.
 
 <p align="center">
-  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Download TempCleaner</b></a> · <a href="https://sudorgin.net/catalog/tempcleaner/">Program page</a> · <a href="#smartscreen-en">SHA-256 and SmartScreen</a> · Windows 10/11 · MIT · EN / RU / UK
+  <a href="https://github.com/kinogrant/TempCleaner/releases/latest/download/TempCleaner.exe"><b>⬇ Download TempCleaner</b></a> · <a href="https://sudorgin.net/catalog/tempcleaner/">Program page</a> · <a href="https://sudorgin.net/catalog/tempcleaner/#reviews">Leave a review</a> · <a href="#smartscreen-en">SHA-256 and SmartScreen</a> · Windows 10/11 · MIT · EN / RU / UK
 </p>
 
 <p align="center">
@@ -292,6 +292,6 @@ Self-check without deleting anything: `TempCleaner.exe --dry-run` writes `dry-ru
 
 **Roadmap:** macOS version (menu bar app) — in development, not released yet: signing needs a paid Apple Developer license. / Версия для macOS — в разработке, для подписи нужна платная лицензия Apple Developer.
 
-Made by **Valerii Sudorgin**. [Program page](https://sudorgin.net/catalog/tempcleaner/), [other tools and plugins](https://sudorgin.net/catalog/). Found a bug or have an idea — [open an issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) or write: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Security issues — see [SECURITY.md](SECURITY.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+Made by **Valerii Sudorgin**. [Program page](https://sudorgin.net/catalog/tempcleaner/), [leave a review](https://sudorgin.net/catalog/tempcleaner/#reviews), [other tools and plugins](https://sudorgin.net/catalog/). Found a bug or have an idea — [open an issue](https://github.com/kinogrant/TempCleaner/issues/new/choose) or write: [Telegram @kinogrant](https://t.me/kinogrant) · [seozpru@gmail.com](mailto:seozpru@gmail.com). Security issues — see [SECURITY.md](SECURITY.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 [MIT](LICENSE) © 2026 Valerii Sudorgin: you may use, change and share the code; keep the copyright notice with the author's name.

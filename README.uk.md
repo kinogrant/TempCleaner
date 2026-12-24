@@ -105,7 +105,7 @@ Windows 11: «Параметри → Персоналізація → Панел
 
 Автор — **Валерій Судоргін**. Ідеї, помилки, доопрацювання або своя версія програми — пишіть:
 
-- Сторінка програми: [sudorgin.net](https://sudorgin.net/uk/catalog/tempcleaner/)
+- Сторінка програми: [sudorgin.net](https://sudorgin.net/uk/catalog/tempcleaner/), [залишити відгук](https://sudorgin.net/uk/catalog/tempcleaner/#reviews)
 - Telegram: [@kinogrant](https://t.me/kinogrant)
 - Пошта: [seozpru@gmail.com](mailto:seozpru@gmail.com)
 - Issues: [github.com/kinogrant/TempCleaner/issues](https://github.com/kinogrant/TempCleaner/issues)

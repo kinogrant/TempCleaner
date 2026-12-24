@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.png" width="96" alt="Іконка TempCleaner"></p>
+<p align="center"><img src="docs/og.png" width="860" alt="TempCleaner: очищення тимчасових файлів Windows"></p>
 
 <h1 align="center">TempCleaner</h1>
 
@@ -14,7 +14,7 @@
 
 <p align="center">
   <img src="docs/uk/taskbar.png" alt="Віджет TempCleaner на панелі завдань Windows 11"><br><br>
-  <img src="docs/uk/panel.png" width="330" alt="Панель TempCleaner">
+  <img src="docs/uk/panel-framed.png" width="330" alt="Панель TempCleaner">
 </p>
 
 ## Навіщо
@@ -39,7 +39,7 @@
 - **Без прав адміністратора, без телеметрії та реклами.** Встановлюється для поточного користувача, видаляється через «Параметри → Програми».
 
 <p align="center">
-  <img src="docs/uk/settings.png" width="640" alt="Налаштування TempCleaner">
+  <img src="docs/uk/settings-framed.png" width="640" alt="Налаштування TempCleaner">
 </p>
 
 ## Встановлення

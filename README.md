@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.png" width="96" alt="TempCleaner — очистка временных файлов Windows"></p>
+<p align="center"><img src="docs/og.png" width="860" alt="TempCleaner — очистка временных файлов Windows"></p>
 
 <h1 align="center">TempCleaner — очистка временных файлов Windows 10/11</h1>
 
@@ -21,7 +21,7 @@
 
 <p align="center">
   <img src="docs/ru/taskbar.png" alt="Виджет TempCleaner на панели задач Windows 11 — объём временных файлов"><br><br>
-  <img src="docs/ru/panel.png" width="340" alt="Панель TempCleaner — очистка временных файлов и кэша браузеров">
+  <img src="docs/ru/panel-framed.png" width="340" alt="Панель TempCleaner — очистка временных файлов и кэша браузеров">
 </p>
 
 ## Кому пригодится
@@ -40,7 +40,7 @@
 5. После очистки показывает уведомление с объёмом; история — в «Журнале» (ссылка в панели).
 
 <p align="center">
-  <img src="docs/ru/settings.png" width="860" alt="Настройки автоматической очистки Windows в TempCleaner">
+  <img src="docs/ru/settings-framed.png" width="860" alt="Настройки автоматической очистки Windows в TempCleaner">
 </p>
 
 ## Зачем, если в Windows есть «Контроль памяти»?
@@ -168,7 +168,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 <p align="center">
   <img src="docs/en/taskbar.png" alt="TempCleaner Windows 11 taskbar widget showing reclaimable space"><br><br>
-  <img src="docs/en/panel.png" width="340" alt="TempCleaner panel — temporary files and browser cache cleanup">
+  <img src="docs/en/panel-framed.png" width="340" alt="TempCleaner panel — temporary files and browser cache cleanup">
 </p>
 
 ## Who it is for
@@ -187,7 +187,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 5. After a cleanup it shows a notification with the amount; the history is in "Log" (link in the panel).
 
 <p align="center">
-  <img src="docs/en/settings.png" width="860" alt="TempCleaner automatic Windows cleanup settings">
+  <img src="docs/en/settings-framed.png" width="860" alt="TempCleaner automatic Windows cleanup settings">
 </p>
 
 ## Why use it if Windows has Storage Sense?
